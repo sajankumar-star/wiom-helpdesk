@@ -37,8 +37,11 @@ router.post('/notify', async (req, res) => {
       return d;
     } },
   });
-  const adminId = process.env.ADMIN_EMAIL_SLACK_ID || process.env.ADMIN_SLACK_USER_ID || process.env.SAJAN_SLACK_ID;
-  if (!client || !adminId || adminId === 'FILL_KARO') return res.status(503).json({ error: 'Slack bot or admin Slack id not configured' });
+  // first of these that looks like a real Slack user id (U…/W…)
+  const adminId = [process.env.ADMIN_EMAIL_SLACK_ID, process.env.ADMIN_SLACK_USER_ID, process.env.SAJAN_SLACK_ID]
+    .map(s => String(s || '').trim()).find(s => /^[UW][A-Z0-9]{6,}$/.test(s));
+  if (!client) return res.status(503).json({ error: 'SLACK_BOT_TOKEN not configured' });
+  if (!adminId) return res.status(503).json({ error: 'Admin Slack user id not configured' });
 
   const now = Date.now();
   while (sent.length && sent[0] < now - 3600_000) sent.shift();
