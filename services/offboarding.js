@@ -120,8 +120,21 @@ const deactivateSlackUser = async ({ slackUserId, email }) => {
   return { deactivated: true, slackUserId: userId };
 };
 
+// ── Google: read one user (admin flags, suspended) — used as a safety check ──
+const getGoogleUser = async (email) => {
+  if (!googleConfigured()) throw new Error('Google Workspace API configured nahi hai');
+  const token = await getGoogleAccessToken();
+  const res = await fetch(`https://admin.googleapis.com/admin/directory/v1/users/${encodeURIComponent(email)}?fields=primaryEmail,isAdmin,isDelegatedAdmin,suspended`, {
+    headers: { 'Authorization': `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Google user lookup failed: ${data.error?.message || res.status}`);
+  return { isAdmin: !!data.isAdmin, isDelegatedAdmin: !!data.isDelegatedAdmin, suspended: !!data.suspended };
+};
+
 module.exports = {
   integrationStatus,
+  getGoogleUser,
   suspendGoogleUser,
   deactivateSlackUser,
 };
