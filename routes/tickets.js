@@ -441,6 +441,43 @@ function istStamp(d) {
   return ist.toISOString().slice(0, 16).replace('T', ' ');
 }
 
+// ── GET /api/tickets/om/summary — read-only snapshot for the OM phone agent ──
+// Same `x-import-key` auth as /import. Counts plus open tickets only: no
+// emails, comments or attachments. Two path segments, so `/:id` never matches.
+router.get('/om/summary', async (req, res) => {
+  if (!process.env.IMPORT_API_KEY) return res.status(503).json({ error: 'IMPORT_API_KEY not configured' });
+  if (!importKeyOk(req)) return res.status(401).json({ error: 'Invalid import key' });
+  try {
+    const now = new Date();
+    const since7 = new Date(now.getTime() - 7 * 86400000);
+    const [byStatus, created7, resolved7, open] = await Promise.all([
+      Ticket.aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
+      Ticket.countDocuments({ createdAt: { $gte: since7 } }),
+      Ticket.countDocuments({ status: { $in: ['Resolved', 'Closed'] }, updatedAt: { $gte: since7 } }),
+      Ticket.find({ status: { $in: ['Open', 'In Progress', 'Waiting'] } })
+        .sort({ createdAt: -1 }).limit(150)
+        .select('ticketId empName empDept empFloor laptop category priority status description createdAt slaDeadline slaBreached assignedTo')
+        .lean(),
+    ]);
+    const counts = {};
+    byStatus.forEach(s => { counts[s._id || 'Unknown'] = s.n; });
+    const tickets = open.map(t => ({
+      id: t.ticketId, n: t.empName, dp: t.empDept || '', fl: t.empFloor || '', lap: t.laptop || '',
+      cat: t.category, pr: t.priority, st: t.status,
+      s: String(t.description || '').replace(/\s+/g, ' ').slice(0, 120),
+      at: t.createdAt, due: t.slaDeadline || null, to: t.assignedTo || '',
+      late: !!(t.slaBreached || (t.slaDeadline && new Date(t.slaDeadline) < now)),
+    }));
+    res.json({
+      at: now, counts, open: tickets.length, late: tickets.filter(t => t.late).length,
+      critical: tickets.filter(t => /critical|urgent|high/i.test(String(t.pr))).length,
+      created7, resolved7, tickets,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.post('/import', async (req, res) => {
   if (!process.env.IMPORT_API_KEY) return res.status(503).json({ error: 'IMPORT_API_KEY not configured' });
   if (!importKeyOk(req)) return res.status(401).json({ error: 'Invalid import key' });
