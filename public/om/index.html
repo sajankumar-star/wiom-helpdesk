@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OM</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OM">
+<meta name="theme-color" content="#0a0a0d">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/om/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/om/om-logo.png">
+<link rel="icon" href="/om/om-logo.png">
+<style>
+/* VOICE calm, sure, one person's command app
+   IDEA a lit diya at night: one gold flame (the Om orb) and work glowing out of the dark
+   PICTURE the Om orb in the tab bar; Aaj opens with the one thing to do first
+   COLOUR night #0a0a0d, ivory #f4efe4, gold #f2b434; status red / green / blue only
+   TYPE iPhone system font; 1rem follows the iPhone text size
+   LAYOUT full screen, one column, glass tab bar; bars hide while reading, the orb stays */
+:root{color-scheme:dark;--bg:#0a0a0d;--card:#15151b;--card2:#1c1c24;--line:rgba(255,255,255,.08);--ink:#f4efe4;--mut:#a8a5ad;--faint:#8d8a95;
+--gold:#f2b434;--gold2:#ffd77a;--red:#ff5a4e;--green:#3fd68f;--blue:#62a8ff;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+html{font-size:17px}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(90% 420px at 75% -60px,rgba(242,180,52,.16),transparent 70%) no-repeat,var(--bg);color:var(--ink);font-family:var(--f);font-size:.94rem;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100svh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left))}
+/* login */
+.login{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+.login img{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 60px rgba(242,180,52,.5)}
+.login h1{margin:6px 0 0;font-size:2rem;letter-spacing:-.03em}
+.login p{margin:0;color:var(--mut)}
+.login form{display:grid;gap:10px;width:min(320px,86vw);margin-top:8px}
+input,textarea{width:100%;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:max(16px,.94rem)}
+input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,180,52,.18)}
+.btn{min-height:44px;border-radius:14px;padding:0 16px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.btn.p{background:var(--gold);color:#1b1100;border-color:var(--gold)}
+.btn.r{background:var(--red);color:#fff;border-color:var(--red)}
+.btn:disabled{opacity:.4}
+.err{color:var(--red);font-weight:600;min-height:1.2em}
+/* header */
+.hd{display:flex;align-items:center;gap:12px;padding:4px 0 14px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding-top:calc(env(safe-area-inset-top,0px) + 6px);margin-top:calc(-1 * env(safe-area-inset-top,0px) - 10px);transition:transform .28s,opacity .2s}
+.hd img{width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 18px rgba(242,180,52,.45)}
+.hd .t{flex:1}
+.hd h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.hd small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:middle}
+.dot.old{background:var(--gold)}.dot.bad{background:var(--red)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+.strip{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;font-weight:600;margin-bottom:12px;font-size:.88rem}
+.strip.warn{background:rgba(242,180,52,.12);color:var(--gold2);border:1px solid rgba(242,180,52,.3)}
+.strip.bad{background:rgba(255,90,78,.12);color:var(--red);border:1px solid rgba(255,90,78,.3)}
+/* cards */
+.big{font-size:1.9rem;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:6px 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin-bottom:12px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 2px 10px;font-size:1.08rem;font-weight:700}
+.lbl span{font-size:.8rem;color:var(--faint);font-weight:600}
+.first{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:16px;border-radius:24px;margin-bottom:12px;background:linear-gradient(135deg,rgba(242,180,52,.22),rgba(242,180,52,.05));border:1px solid rgba(242,180,52,.4)}
+.first small{grid-column:1/-1;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
+.first b{display:block;font-size:1.05rem}
+.first span{color:var(--mut);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.first em{font-style:normal;background:var(--gold);color:#1b1100;font-weight:700;border-radius:14px;padding:0 16px;min-height:44px;display:grid;place-items:center}
+.day{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.rg{position:relative;width:120px;height:120px}.rg svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rg div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rg b{font-size:2rem;font-weight:800;letter-spacing:-.04em;line-height:1}.rg span{font-size:.7rem;color:var(--mut);font-weight:600}
+.lg{display:grid;gap:2px}
+.lg button{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--mut);font-size:.88rem;text-align:left}
+.lg i{width:10px;height:10px;border-radius:50%;flex:none}.lg b{margin-left:auto;color:var(--ink);font-size:1rem}
+@container (max-width:17rem){.day{grid-template-columns:1fr;justify-items:center}.lg{width:100%}}
+.dayc{container-type:inline-size}
+.brief{background:linear-gradient(140deg,rgba(242,180,52,.15),rgba(242,180,52,.03) 65%),var(--card);border-color:rgba(242,180,52,.26)}
+.brief .h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--gold2)}
+.brief p{margin:8px 0 0;white-space:pre-wrap}
+.play{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--gold);color:#1b1100;border-radius:99px;padding:0 14px;min-height:40px;font-size:.82rem;font-weight:700}
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.w{border-radius:22px;padding:14px;background:var(--card);border:1px solid var(--line);min-height:104px;display:flex;flex-direction:column;text-align:left}
+.w .k{font-size:.8rem;color:var(--mut);font-weight:600}
+.w .v{margin-top:auto;font-size:clamp(1.4rem,7.5vw,1.9rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w .s{font-size:.76rem;color:var(--faint);font-weight:600}
+.w.full{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
+.tm{font-size:1.35rem;font-weight:800;color:var(--gold2);white-space:nowrap}
+/* lists */
+.list{border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.row{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
+.row:first-child{border-top:0}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:none;margin-top:2px}
+.row .m{flex:1}
+.row .m b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m .s{display:block;font-size:.84rem;color:var(--mut)}
+.row .m .ai{display:block;font-size:.9rem;color:var(--gold2);margin-top:2px}
+.row .r{text-align:right;font-size:.76rem;color:var(--faint);font-weight:600;flex:none;white-space:nowrap}
+.row .r b{display:block;font-size:.9rem;color:var(--ink)}
+.row .more{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.row a{color:var(--gold2);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.c-red{background:rgba(255,90,78,.14);color:var(--red)}.c-gold{background:rgba(242,180,52,.14);color:var(--gold2)}.c-blue{background:rgba(98,168,255,.14);color:var(--blue)}.c-green{background:rgba(63,214,143,.13);color:var(--green)}
+.sec{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:18px 4px 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:.88rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#111}
+.chip em{font-style:normal;color:var(--red);margin-left:5px;font-weight:800}
+.empty{text-align:center;color:var(--mut);padding:30px 16px}
+.empty::before{content:"";display:block;width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:url(/om/om-logo.png) center/cover;opacity:.55}
+/* IT */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.nums b{display:block;font-size:clamp(1.2rem,6.4vw,1.6rem);font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nums span{font-size:.8rem;color:var(--mut);font-weight:600}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.cmd{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card);display:grid;gap:8px;margin-bottom:8px}
+.cmd.danger{border-color:rgba(255,90,78,.5);background:rgba(255,90,78,.06)}
+.cmd .q{font-weight:600}.cmd .res{white-space:pre-wrap;color:var(--mut);font-size:.9rem}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-weight:600}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.note{color:var(--faint);font-size:.8rem;margin:6px 2px 0}
+.report{white-space:pre-wrap;font-size:.88rem;max-height:340px;overflow-y:auto}
+/* bolo */
+.orbw{display:grid;place-items:center;padding:8px 0 4px}
+.orbbig{width:150px;height:150px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 60px rgba(242,180,52,.5),0 0 140px rgba(242,180,52,.22)}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+/* tab bar */
+.tabs{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;height:72px;border-radius:30px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:rgba(28,28,34,.76);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 34px rgba(0,0,0,.55);transition:background-color .25s,border-color .25s,box-shadow .25s}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;color:var(--faint);font-size:.65rem;font-weight:600;position:relative;transition:opacity .2s,transform .28s}
+.tabs button[aria-current=true]{color:var(--gold)}
+.tabs svg{width:25px;height:25px}
+.tabs .n{position:absolute;top:4px;left:calc(50% + 5px);font-style:normal;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 5px;border:2px solid #1c1c22}
+.tabs .n:empty{display:none}
+.orb{width:62px;height:62px;margin-top:-32px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 0 6px var(--bg),0 0 30px rgba(242,180,52,.6)}
+body.hide .tabs{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+body.hide .tabs button:not(.mid){opacity:0;transform:translateY(26px)}
+body.hide .tabs .mid{pointer-events:auto}
+body.hide .hd{transform:translateY(-110%);opacity:0}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;transform:translate(-50%,-150%);opacity:0;padding:12px 18px;border-radius:99px;background:rgba(30,30,36,.92);border:1px solid rgba(63,214,143,.35);font-weight:600;transition:transform .35s,opacity .25s;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.skel{height:76px;border-radius:22px;margin-bottom:10px;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 75%) 0 0/200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.scr{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <img src="/om/om-logo.png" alt="">
+  <h1>OM</h1>
+  <p>Sajan ka IT aur sandesh sahayak</p>
+  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button class="btn p" type="submit">Kholo</button><div class="err" id="lerr" role="alert"></div></form>
+</div>
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="hd"><img src="/om/om-logo.png" alt=""><div class="t"><h1 id="greet">OM</h1><small id="live"></small></div><button class="ib" id="refresh" aria-label="Taaza karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></header>
+    <div id="strip"></div>
+    <main id="main"></main>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="OM">
+    <button data-tab="aaj"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5z"/></svg>Aaj</button>
+    <button data-tab="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Sandesh<i class="n" id="n-msg"></i></button>
+    <button data-tab="bolo" class="mid" aria-label="Bolo"><span class="orb"></span></button>
+    <button data-tab="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>IT<i class="n" id="n-it"></i></button>
+    <button data-tab="aur"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Aur<i class="n" id="n-aur"></i></button>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const S = { snap: null, cmds: [], tab: "aaj", src: "all", q: "", loading: true, err: "" };
+try { S.tab = localStorage.getItem("om-tab") || "aaj"; } catch {}
+const api = async (path, body) => {
+  const r = await fetch("/api/omapp/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" } : { credentials: "same-origin" });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error("login"); }
+  if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+  return d;
+};
+let tt = 0;
+const toast = t => { const e = $("toast"); e.textContent = "✓ " + t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); };
+const ago = ms => { if (!ms) return ""; const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "abhi" : m < 60 ? m + " min pehle" : m < 1440 ? Math.round(m / 60) + " ghante pehle" : Math.round(m / 1440) + " din pehle"; };
+const tm = ms => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+const rupee = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
+const greet = () => { const x = new Date().getHours(); return (x < 12 ? "Suprabhat" : x < 17 ? "Namaste" : "Shubh sandhya") + ", Sajan"; };
+
+function showLogin() { $("app").hidden = true; $("login").hidden = false; setTimeout(() => $("pw").focus(), 50); }
+$("lf").addEventListener("submit", async e => {
+  e.preventDefault(); $("lerr").textContent = "";
+  try { await api("login", { password: $("pw").value }); $("pw").value = ""; $("login").hidden = true; $("app").hidden = false; load(); }
+  catch (x) { if (x.message !== "login") $("lerr").textContent = x.message; else $("lerr").textContent = "Password galat hai"; }
+});
+
+async function load(quiet) {
+  if (!quiet) { S.loading = !S.snap; draw(); }
+  try { const d = await api("data"); S.snap = d.snap; S.cmds = d.cmds || []; S.err = ""; $("login").hidden = true; $("app").hidden = false; }
+  catch (x) { if (x.message === "login") return; S.err = navigator.onLine ? "Server se data nahi aaya: " + x.message : "Internet nahi hai. Purana data dikh raha hai."; }
+  S.loading = false; draw();
+}
+$("refresh").onclick = () => { load(); toast("Taaza kar raha hoon"); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
+setInterval(() => { if (!document.hidden && !$("app").hidden) load(true); }, 60000);
+
+// ---------- tabs ----------
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  if (document.body.classList.contains("hide") && b.classList.contains("mid")) { document.body.classList.remove("hide"); return; }
+  go(b.dataset.tab);
+});
+function go(t) { S.tab = t; try { localStorage.setItem("om-tab", t); } catch {} document.body.classList.remove("hide"); scrollTo(0, 0); draw(); }
+
+// hide bars while scrolling down; the orb stays
+let lastY = 0, acc = 0;
+addEventListener("scroll", () => {
+  const y = scrollY, d = y - lastY; lastY = y;
+  if (y < 60 || innerHeight + y >= document.documentElement.scrollHeight - 6) { document.body.classList.remove("hide"); acc = 0; return; }
+  acc = (d > 0) === (acc > 0) ? acc + d : d;
+  if (acc > 24) document.body.classList.add("hide"); else if (acc < -16) document.body.classList.remove("hide");
+}, { passive: true });
+
+// ---------- data helpers ----------
+const msgs = () => (S.snap && S.snap.msgs) || [];
+const IT = () => (S.snap && S.snap.it) || null;
+const openCmds = () => S.cmds.filter(c => ["waiting", "confirm"].includes(c.status));
+const proms = () => ((S.snap && S.snap.promises) || []).filter(p => !p.done);
+const SRC = { gmail: ["G", "c-red", "Gmail"], slack: ["S", "c-blue", "Slack"], wa: ["W", "c-green", "WhatsApp"] };
+const CAT = { urgent: ["Turant", "c-red"], reply: ["Jawab do", "c-gold"], fyi: ["Jaankari", "c-blue"], done: ["Ho gaya", "c-green"] };
+
+function draw() {
+  $("greet").textContent = greet();
+  const sa = S.snap && S.snap.at, live = $("live"); live.replaceChildren();
+  const dot = h("span", "dot" + (S.err ? " bad" : sa && Date.now() - sa > 60 * 60000 ? " old" : ""));
+  live.append(dot, document.createTextNode(sa ? "Laptop se update " + ago(sa) : "Data ka intezaar"));
+  const st = $("strip"); st.replaceChildren();
+  if (S.err) st.append(h("div", "strip bad", S.err));
+  else if (sa && Date.now() - sa > 60 * 60000) st.append(h("div", "strip warn", "Laptop se naya data " + ago(sa) + " aaya tha. Laptop band ho to data purana rahega."));
+  const ms = msgs().filter(m => m.cat === "urgent" || m.cat === "reply").length;
+  $("n-msg").textContent = ms || ""; $("n-it").textContent = openCmds().length || ""; $("n-aur").textContent = ((S.snap && S.snap.sec) || []).length || "";
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
+  const main = $("main"); main.replaceChildren(); const box = h("section", "scr"); main.append(box);
+  if (S.loading) { for (let i = 0; i < 5; i++) box.append(h("div", "skel")); return; }
+  ({ aaj, msg, bolo, it, aur })[S.tab in { aaj: 1, msg: 1, bolo: 1, it: 1, aur: 1 } ? S.tab : "aaj"](box);
+}
+
+function msgRow(m) {
+  const r = h("div", "row"), [l, c] = SRC[m.src] || ["•", "c-blue"];
+  r.append(h("div", "av " + c, l));
+  const t = h("div", "m"); t.append(h("b", "", m.who || ""));
+  if (m.subj) t.append(h("span", "s", m.subj));
+  if (m.line) t.append(h("span", "ai", m.line));
+  if (m.link && /^https:\/\//.test(m.link)) { const more = h("div", "more"), a = h("a", "", (SRC[m.src] || [, , "App"])[2] + " mein kholo →"); a.href = m.link; a.target = "_blank"; a.rel = "noopener"; more.append(a); t.append(more); }
+  r.append(t);
+  const rt = h("div", "r"); if (m.cat && CAT[m.cat]) { const g = h("span", "tag " + CAT[m.cat][1], CAT[m.cat][0]); rt.append(g, h("br")); } rt.append(document.createTextNode(m.at ? tm(m.at) : ""));
+  r.append(rt); return r;
+}
+
+// ---------- Aaj ----------
+function aaj(box) {
+  const s = S.snap;
+  if (!s) { box.append(h("p", "empty", "Abhi koi data nahi. Laptop par 'om-sahayak' task chalne ke baad yahan sab dikhega.")); return; }
+  const f = s.first || msgs().find(m => m.cat === "urgent") || msgs().find(m => m.cat === "reply");
+  if (f) {
+    const b = h("button", "first"); b.append(h("small", "", "Sabse pehle ye"));
+    const d = h("div"); d.append(h("b", "", f.who || ""), h("span", "", f.line || f.what || f.subj || "")); b.append(d, h("em", "", "Dekho"));
+    b.onclick = () => { S.src = "all"; go("msg"); }; box.append(b);
+  }
+  const all = msgs(), cnt = k => all.filter(m => m.cat === k).length, tot = Math.max(1, all.length);
+  const R = [["#ff5a4e", 50, cnt("urgent"), "Turant"], ["#f2b434", 36, cnt("reply"), "Jawab do"], ["#3fd68f", 22, cnt("done"), "Ho gaye"]];
+  const dc = h("div", "card dayc"), day = h("div", "day");
+  const rg = h("div", "rg");
+  rg.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">${R.map(([c, r, n]) => { const L = 2 * Math.PI * r; return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="12"/>${n ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - Math.min(1, n / tot))).toFixed(1)}"/>` : ""}`; }).join("")}</svg>`;
+  const c = h("div"); c.append(h("b", "", String(cnt("urgent") + cnt("reply"))), h("span", "", "kaam baaki")); rg.append(c);
+  const lg = h("div", "lg");
+  R.forEach(([col, , n, l]) => { const b = h("button"); const i = h("i"); i.style.background = col; b.append(i, document.createTextNode(l), h("b", "", String(n))); b.onclick = () => go("msg"); lg.append(b); });
+  const pb = h("button"); const pi = h("i"); pi.style.background = "#62a8ff"; pb.append(pi, document.createTextNode("Vaade"), h("b", "", String(proms().length))); pb.onclick = () => go("it"); lg.append(pb);
+  day.append(rg, lg); dc.append(day); box.append(dc);
+  if (s.brief) {
+    const b = h("div", "card brief"), hd = h("div", "h", "OM kehta hai"), pl = h("button", "play", "▶ Suno");
+    pl.onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.brief); u.lang = "hi-IN"; speechSynthesis.speak(u); } catch {} };
+    hd.append(pl); b.append(hd, h("p", "", s.brief)); box.append(b);
+  }
+  const x = IT();
+  box.append(h("div", "lbl", "Ek nazar mein"));
+  const wg = h("div", "wg");
+  const W = (k, v, sub, tab) => { const w = h("button", "w"); w.append(h("div", "k", k), h("div", "v", String(v)), h("div", "s", sub)); w.onclick = () => go(tab); wg.append(w); };
+  if (x && x.n) { W("Laptop", x.n.lapAssigned + " / " + x.n.lapTotal, x.n.lapFree + " free store mein", "it"); W("Exit baaki", x.n.exits, x.n.exitAssets + " saman wapas lena", "it"); W("Bill khule", rupee(x.n.billAmt), x.n.bills + " bill", "it"); }
+  if (x && x.tk) W("Tickets", x.tk.open, x.tk.late ? x.tk.late + " SLA se late" : "sab time par", "it");
+  const mt = (s.meetings || [])[0];
+  if (mt) { const w = h("div", "w full"); w.append(h("div", "tm", tm(mt.at))); const d = h("div"); d.append(h("b", "", mt.title || ""), h("div", "s", "Agli meeting · " + new Date(mt.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" }))); w.append(d); wg.append(w); }
+  box.append(wg);
+  const due = proms().filter(p => p.due && Date.parse(p.due) <= Date.now() + 864e5).slice(0, 4);
+  if (due.length) { box.append(h("div", "lbl", "Vaade aaj")); const l = h("div", "list"); due.forEach(p => { const r = h("div", "row"); r.append(h("div", "av c-gold", p.mine ? "Me" : "→")); const m = h("div", "m"); m.append(h("b", "", p.who || ""), h("span", "s", p.what || "")); r.append(m, h("div", "r", p.due || "")); l.append(r); }); box.append(l); }
+}
+
+// ---------- Sandesh ----------
+function msg(box) {
+  box.append(h("div", "big", "Sandesh"));
+  const all = msgs(); box.append(h("p", "sub", all.length ? `AI ne ${all.length} sandesh padhe · ${S.snap && S.snap.at ? ago(S.snap.at) : ""}` : ""));
+  const ch = h("div", "chips");
+  [["all", "Sab"], ["gmail", "Gmail"], ["slack", "Slack"], ["wa", "WhatsApp"]].forEach(([k, l]) => {
+    const b = h("button", "chip", l); b.setAttribute("aria-pressed", String(S.src === k));
+    const n = all.filter(m => (k === "all" || m.src === k) && (m.cat === "urgent" || m.cat === "reply")).length; if (n) b.append(h("em", "", String(n)));
+    b.onclick = () => { S.src = k; draw(); }; ch.append(b);
+  });
+  box.append(ch);
+  const list = all.filter(m => S.src === "all" || m.src === S.src);
+  if (!list.length) { box.append(h("p", "empty", all.length ? "Is jagah koi sandesh nahi." : "Abhi koi sandesh nahi aaya. Laptop task chalne ke baad dikhenge.")); return; }
+  [["urgent", "Turant"], ["reply", "Jawab do"], ["fyi", "Jaankari"], ["done", "Ho gaya"]].forEach(([k, l]) => {
+    const g = list.filter(m => (m.cat || "fyi") === k); if (!g.length) return;
+    box.append(h("div", "sec", `${l} · ${g.length}`)); const ls = h("div", "list"); g.forEach(m => ls.append(msgRow(m))); box.append(ls);
+  });
+}
+
+// ---------- Bolo ----------
+function bolo(box) {
+  const ow = h("div", "orbw"); ow.append(h("div", "orbbig")); box.append(ow);
+  box.append(h("p", "sub", "Likho ya keyboard ka mic dabakar bolo. Laptop par Claude jawab dhoondh kar yahin likhega (20 minute ke andar)."));
+  const f = h("form"); const ta = h("textarea"); ta.rows = 3; ta.placeholder = "Kuch bhi poochho… jaise: Shubham ke paas kaunse laptop hain?"; ta.setAttribute("aria-label", "Sawaal");
+  const send = h("button", "btn p", "Poochho"); send.type = "submit"; send.style.marginTop = "10px"; send.style.width = "100%";
+  f.append(ta, send); box.append(f);
+  const qs = h("div", "qs");
+  ["Aaj sabse zaroori kya hai?", "Free laptop kitne hain?", "Kiska exit baaki hai?", "Kal ki meetings batao"].forEach(t => { const b = h("button", "chip", t); b.type = "button"; b.onclick = () => { ta.value = t; ta.focus(); }; qs.append(b); });
+  box.append(qs);
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const t = ta.value.trim(); if (!t) return; send.disabled = true;
+    try { await api("cmd", { text: t, kind: "ask" }); ta.value = ""; toast("Sawaal laptop ko bhej diya"); await load(true); }
+    catch (x) { if (x.message !== "login") toast("Nahi gaya: " + x.message); }
+    send.disabled = false;
+  });
+  const asks = S.cmds.filter(c => c.kind === "ask").slice().reverse().slice(0, 10);
+  if (asks.length) { box.append(h("div", "lbl", "Aapke sawaal")); asks.forEach(c => box.append(cmdCard(c))); }
+}
+
+// ---------- commands ----------
+const STL = { waiting: ["Aapki haan chahiye", "c-gold"], approved: ["Laptop ki line mein", "c-blue"], running: ["Chal raha hai", "c-blue"], done: ["Ho gaya", "c-green"], failed: ["Nahi hua", "c-red"], rejected: ["Mana", "c-red"], confirm: ["Pakka karo", "c-red"] };
+const nrm = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+function cmdCard(c) {
+  if (c.type === "exit" && c.status === "confirm") return exitCard(c);
+  const b = h("div", "cmd"), [l, cl] = STL[c.status] || [c.status, "c-blue"];
+  const top = h("div"); top.append(h("span", "tag " + cl, l), document.createTextNode(ago(c.at))); b.append(top, h("div", "q", c.text || ""));
+  if (c.result) b.append(h("div", "res", c.result));
+  if (c.status === "waiting") {
+    const a = h("div", "acts"), y = h("button", "btn p", "Haan, karo"), n = h("button", "btn", "Nahi");
+    y.onclick = async () => { y.disabled = true; try { await api("cmd/" + encodeURIComponent(c.id), { action: "approve" }); toast("Laptop ko bhej diya"); load(true); } catch (x) { y.disabled = false; toast(x.message); } };
+    n.onclick = async () => { try { await api("cmd/" + encodeURIComponent(c.id), { action: "reject" }); load(true); } catch (x) { toast(x.message); } };
+    a.append(y, n); b.append(a);
+  }
+  return b;
+}
+function exitCard(c) {
+  const b = h("div", "cmd danger");
+  b.append(h("span", "tag c-red", "Account band karna · pakka karo"), h("div", "q", `${c.name} · ${c.email}`), h("div", "res", "Jo chuna hai wahi band hoga (Gmail suspend, Slack deactivate). Delete kuch nahi hoga, baad mein wapas chalu ho sakta hai."));
+  const st = new Set(c.steps || ["gmail", "slack"]), pick = h("div", "acts");
+  [["gmail", "Gmail"], ["slack", "Slack"]].forEach(([k, l]) => { const lb = h("label", "chk"), cb = h("input"); cb.type = "checkbox"; cb.checked = st.has(k); cb.onchange = () => { cb.checked ? st.add(k) : st.delete(k); upd(); }; lb.append(cb, document.createTextNode(l)); pick.append(lb); });
+  const inp = h("input"); inp.placeholder = "Poora naam likho: " + c.name; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Poora naam");
+  const a = h("div", "acts"), y = h("button", "btn r", "Haan, band karo"), n = h("button", "btn", "Nahi");
+  const upd = () => { y.disabled = !(nrm(inp.value) === nrm(c.name) && st.size); }; inp.oninput = upd; upd();
+  y.onclick = async () => { if (y.disabled) return; y.disabled = true; try { await api("cmd/" + encodeURIComponent(c.id), { action: "approve", confirmName: inp.value.trim(), steps: [...st] }); toast("Pakka ho gaya, laptop karega"); load(true); } catch (x) { y.disabled = false; toast(x.message); } };
+  n.onclick = async () => { try { await api("cmd/" + encodeURIComponent(c.id), { action: "reject" }); load(true); } catch (x) { toast(x.message); } };
+  a.append(y, n); b.append(pick, inp, a, h("div", "note", "Laptop task 20 minute ke andar karega. Admin account kabhi band nahi hote."));
+  return b;
+}
+
+// ---------- IT ----------
+function it(box) {
+  const x = IT();
+  box.append(h("div", "big", "IT Command"), h("p", "sub", x && x.at ? "IT data: " + ago(x.at) : "IT data abhi nahi aaya"));
+  const oc = openCmds();
+  if (oc.length) { box.append(h("div", "lbl", "Aapki haan chahiye")); oc.forEach(c => box.append(cmdCard(c))); }
+  if (x && x.n) { const n = h("div", "nums"); [[x.n.lapAssigned, "Laptop diye"], [x.n.lapFree, "Free laptop"], [x.n.exits, "Exit baaki"], [rupee(x.n.billAmt), x.n.bills + " bill khule"]].forEach(([v, l]) => { const d = h("div"); d.append(h("b", "", String(v)), h("span", "", l)); n.append(d); }); box.append(n); }
+  // hukum
+  box.append(h("div", "lbl", "Hukum"));
+  const f = h("form"), ta = h("textarea"); ta.rows = 2; ta.placeholder = "jaise: Manas ke Excel issue ka helpdesk ticket bana do"; ta.setAttribute("aria-label", "Hukum");
+  const add = h("button", "btn p", "Jodo"); add.type = "submit"; add.style.marginTop = "8px"; f.append(ta, add); box.append(f);
+  box.append(h("p", "note", "Kar sakta hai: mail/Slack draft, helpdesk ticket, jaankari, report. Kabhi nahi: bhejna, delete, password, payment. Har kaam se pehle aapki haan."));
+  f.addEventListener("submit", async e => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; add.disabled = true; try { await api("cmd", { text: t, kind: "hukum" }); ta.value = ""; toast("Hukum jud gaya, ab Haan dabao"); await load(true); } catch (er) { if (er.message !== "login") toast(er.message); } add.disabled = false; });
+  const done = S.cmds.filter(c => c.kind !== "ask" && !["waiting", "confirm"].includes(c.status)).slice().reverse().slice(0, 6);
+  done.forEach(c => box.append(cmdCard(c)));
+  if (!x) return;
+  if (x.tk) {
+    box.append(h("div", "lbl", "Helpdesk tickets")); const tl = h("div", "list");
+    (x.tk.list || []).slice(0, 12).forEach(t => { const r = h("div", "row"); r.append(h("div", "av " + (t.late ? "c-red" : "c-blue"), t.late ? "!" : "T")); const m = h("div", "m"); m.append(h("b", "", `${t.n || ""}${t.dp ? " · " + t.dp : ""}`), h("span", "s", [t.cat, t.st, t.fl && "Floor " + t.fl].filter(Boolean).join(" · ")), h("span", "s", t.s || "")); r.append(m, h("div", "r", t.id || "")); tl.append(r); });
+    if (!(x.tk.list || []).length) box.append(h("p", "empty", "Koi khula ticket nahi")); else box.append(tl);
+  }
+  // people search
+  box.append(h("div", "lbl", "Pehchaan"));
+  const pi = h("input"); pi.placeholder = "Kisi ka naam likho: shubham, rohan, finance"; pi.value = S.q; pi.setAttribute("aria-label", "Naam"); box.append(pi);
+  const pr = h("div"); pr.style.marginTop = "10px"; box.append(pr);
+  const drawP = () => {
+    pr.replaceChildren(); const q = S.q.toLowerCase().trim(); if (q.length < 2) return;
+    const ps = (x.people || []).filter(p => (p.n || "").toLowerCase().includes(q) || (p.e || "").includes(q) || (p.dp || "").toLowerCase().includes(q)).slice(0, 8);
+    if (!ps.length) { pr.append(h("p", "empty", "Koi nahi mila")); return; }
+    const l = h("div", "list"); ps.forEach(p => {
+      const r = h("div", "row"); r.append(h("div", "av c-gold", (p.n || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()));
+      const m = h("div", "m"); m.append(h("b", "", p.n || ""), h("span", "s", [p.ds, p.dp, p.loc].filter(Boolean).join(" · ")), h("span", "s", p.e || ""));
+      (p.a || []).forEach(i => { const a = (x.assets || [])[i]; if (a) m.append(h("span", "ai", `${a.m || a.t || ""}${a.sn ? " · " + a.sn : ""}${a.w ? " · warranty " + a.w : ""}`)); });
+      if (p.x) m.append(h("span", "s", "Exit: " + p.x));
+      r.append(m); l.append(r);
+    }); pr.append(l);
+  };
+  pi.oninput = () => { S.q = pi.value; drawP(); }; drawP();
+  // exits
+  const ex = (x.exits || []).filter(e => (e.a || []).length);
+  box.append(h("div", "lbl", "Exit: saman wapas lena"));
+  if (!ex.length) box.append(h("p", "empty", "Sab saman wapas aa gaya"));
+  else { const l = h("div", "list"); ex.slice(0, 12).forEach(e => { const r = h("div", "row"); r.append(h("div", "av " + (e.d > 14 ? "c-red" : "c-gold"), (e.n || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase())); const m = h("div", "m"); m.append(h("b", "", e.n || ""), h("span", "s", (e.a || []).map(i => { const a = (x.assets || [])[i]; return a ? (a.m || a.t) : ""; }).filter(Boolean).join(", "))); r.append(m, h("div", "r", e.d != null ? e.d + " din" : "")); l.append(r); }); box.append(l); }
+  // kundli
+  if ((x.kundli || []).length) { box.append(h("div", "lbl", "Laptop kundli: jaldi badlo")); const l = h("div", "list"); x.kundli.slice(0, 10).forEach(k => { const a = (x.assets || [])[k.i]; if (!a) return; const r = h("div", "row"); r.append(h("div", "av " + (k.s >= 3 ? "c-red" : "c-gold"), String(k.s))); const m = h("div", "m"); m.append(h("b", "", `${a.h || ""} · ${a.m || ""}`), h("span", "s", (k.why || []).join(" · "))); r.append(m); l.append(r); }); box.append(l); }
+  // bills
+  if ((x.bills || []).length) { box.append(h("div", "lbl", "Bill khule")); const l = h("div", "list"); x.bills.slice(0, 12).forEach(b => { const old = b.dt && Date.now() - Date.parse(b.dt) > 7 * 864e5; const r = h("div", "row"); r.append(h("div", "av " + (old ? "c-red" : "c-blue"), "₹")); const m = h("div", "m"); m.append(h("b", "", b.v || b.s || ""), h("span", "s", [b.dt, b.s].filter(Boolean).join(" · "))); const rt = h("div", "r"); rt.append(h("b", "", rupee(b.amt))); r.append(m, rt); l.append(r); }); box.append(l); }
+  // promises
+  const pp = proms(); box.append(h("div", "lbl", "Vaade"));
+  if (!pp.length) box.append(h("p", "empty", "Koi khula vaada nahi"));
+  else { const l = h("div", "list"); pp.slice(0, 12).forEach(p => { const r = h("div", "row"); r.append(h("div", "av c-gold", p.mine ? "Me" : "→")); const m = h("div", "m"); m.append(h("b", "", p.who || ""), h("span", "s", p.what || "")); r.append(m, h("div", "r", p.due || "")); l.append(r); }); box.append(l); }
+}
+
+// ---------- Aur ----------
+function aur(box) {
+  box.append(h("div", "big", "Aur"), h("p", "sub", "OM: aapke Gmail, Slack, WhatsApp aur Wiom IT ka ek sahayak."));
+  const sec = (S.snap && S.snap.sec) || [];
+  box.append(h("div", "lbl", "Suraksha"));
+  if (!sec.length) box.append(h("p", "empty", "Koi suraksha alert nahi"));
+  else { const l = h("div", "list"); sec.forEach(a => { const r = h("div", "row"); r.append(h("div", "av c-red", "!")); const m = h("div", "m"); m.append(h("b", "", a.subj || ""), h("span", "s", a.at ? ago(a.at) : "")); r.append(m); l.append(r); }); box.append(l); }
+  const rep = S.snap && S.snap.report;
+  box.append(h("div", "lbl", "Monday report"));
+  if (rep && rep.text) { const c = h("div", "card"); c.append(h("div", "report", rep.text)); const cp = h("button", "btn", "Copy karo"); cp.style.marginTop = "10px"; cp.onclick = async () => { try { await navigator.clipboard.writeText(rep.text); toast("Copy ho gaya"); } catch { toast("Copy nahi hua"); } }; c.append(cp); box.append(c); }
+  else box.append(h("p", "empty", "Har Monday subah laptop task report yahan rakhega"));
+  box.append(h("div", "lbl", "Bharosa"));
+  const t = h("div", "card");
+  ["OM sirf padhta hai. Khud se koi mail ya Slack nahi bhejta, sirf draft banata hai.", "Har hukum se pehle aapki haan. Account sirf band hota hai, delete kabhi nahi, aur poora naam likhne ke baad hi.", "Ye app password se khulta hai. Data Wiom ke helpdesk server par rehta hai.", "Data laptop se aata hai: laptop aur Claude app band ho to naya data nahi aayega."].forEach(s => t.append(h("p", "note", "✓ " + s)));
+  box.append(t);
+  const lo = h("button", "btn", "Logout"); lo.style.marginTop = "16px"; lo.style.width = "100%";
+  lo.onclick = async () => { try { await api("logout", {}); } catch {} S.snap = null; S.cmds = []; showLogin(); };
+  box.append(lo);
+}
+
+load();
+}
+</script>
+</body>
+</html>

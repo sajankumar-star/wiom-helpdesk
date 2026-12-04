@@ -1,0 +1,13 @@
+{
+  "name": "OM",
+  "short_name": "OM",
+  "description": "Sajan ka IT aur sandesh sahayak",
+  "start_url": "/om",
+  "scope": "/om",
+  "display": "standalone",
+  "background_color": "#0a0a0d",
+  "theme_color": "#0a0a0d",
+  "icons": [
+    { "src": "/om/om-logo.png", "sizes": "318x294", "type": "image/png", "purpose": "any" }
+  ]
+}

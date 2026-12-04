@@ -130,6 +130,12 @@ app.use('/api/agent', agentRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/offboarding', offboardingRoutes);
 app.use('/api/om', require('./routes/om'));
+app.use('/api/omapp', require('./routes/omapp'));
+// OM App: Sajan's full-screen phone app (the page holds no data; it logs in first)
+app.get(['/om', '/om/'], (req, res) => {
+ res.set('Cache-Control', 'no-cache');
+ res.sendFile(require('path').join(__dirname, 'public', 'om', 'index.html'));
+});
 
 // ── WhatsApp Webhook (Twilio) ──────────────────────────────────────────────────
 app.post('/api/whatsapp/incoming', async (req, res) => {

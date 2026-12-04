@@ -1,0 +1,179 @@
+// ════════════════════════════════════════════════════════════════════
+// OM App: Sajan's full-screen phone app (installable web app at /om).
+//
+// Phone (session cookie after the password):
+//   POST /api/omapp/login {password}        → sets the om_s cookie (30 days)
+//   POST /api/omapp/logout
+//   GET  /api/omapp/data                    → { snap, cmds }
+//   POST /api/omapp/cmd {text, kind}        → kind "hukum" waits for "Haan"; "ask" is a read-only question
+//   POST /api/omapp/cmd/:id {action, confirmName?}   action approve | reject
+// Laptop task (header x-om-action-key = OM_ACTION_KEY):
+//   POST /api/omapp/snapshot  {…}           → what the app shows (mail/Slack summary, IT data, …)
+//   GET  /api/omapp/agent/cmds              → open commands
+//   POST /api/omapp/agent/cmd/:id {status, result, type?, email?, name?, steps?}
+//
+// Settings: OM_APP_PASSWORD (Sajan chooses it, at least 8 characters) and
+// OM_ACTION_KEY (already set; also signs the cookie). Changing the password
+// logs every phone out.
+// The app never sends mail/Slack and never suspends anyone by itself: it only
+// queues commands, and an account suspend needs the full name typed on the phone.
+// ════════════════════════════════════════════════════════════════════
+const router    = require('express').Router();
+const crypto    = require('crypto');
+const mongoose  = require('mongoose');
+const rateLimit = require('express-rate-limit');
+
+// ── storage: one small Mongo collection; memory if the database is down ──
+const OmAppDoc = mongoose.models.OmAppDoc || mongoose.model('OmAppDoc',
+  new mongoose.Schema({ _id: String, data: mongoose.Schema.Types.Mixed, at: Number }, { collection: 'om_app', minimize: false }));
+const mem = new Map();
+const dbUp = () => mongoose.connection.readyState === 1;
+async function getDoc(id) {
+  if (dbUp()) { const d = await OmAppDoc.findById(id).lean(); return d ? d.data : null; }
+  return mem.get(id) || null;
+}
+async function putDoc(id, data) {
+  if (dbUp()) await OmAppDoc.updateOne({ _id: id }, { $set: { data, at: Date.now() } }, { upsert: true });
+  else mem.set(id, data);
+}
+
+// ── auth helpers ──
+const sha = s => crypto.createHash('sha256').update(String(s)).digest();
+const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const secret = () => process.env.OM_ACTION_KEY || '';
+const pass   = () => process.env.OM_APP_PASSWORD || '';
+const sign = v => crypto.createHmac('sha256', secret()).update(v + '|' + sha(pass()).toString('hex')).digest('base64url');
+function cookies(req) {
+  const out = {};
+  String(req.headers.cookie || '').split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
+  return out;
+}
+function sessionOk(req) {
+  if (secret().length < 24 || pass().length < 8) return false;
+  const c = cookies(req).om_s || '';
+  const i = c.lastIndexOf('.'); if (i < 0) return false;
+  const v = c.slice(0, i), sig = c.slice(i + 1);
+  return same(sig, sign(v)) && Number(v.split('.')[0]) > Date.now();
+}
+function keyOk(req) {
+  const k = secret(), g = String(req.get('x-om-action-key') || '');
+  return k.length >= 24 && same(g, k);
+}
+const cookieFlags = req => `Path=/; HttpOnly; SameSite=Strict${req.secure || req.get('x-forwarded-proto') === 'https' ? '; Secure' : ''}`;
+function needSession(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  if (!sessionOk(req)) return res.status(401).json({ error: 'login' });
+  next();
+}
+function needKey(req, res, next) {
+  if (!keyOk(req)) return res.status(401).json({ error: 'Invalid OM key' });
+  next();
+}
+
+const clean = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+const norm  = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const newId = p => p + Date.now().toString(36) + crypto.randomBytes(2).toString('hex');
+
+async function getCmds() { return (await getDoc('cmds')) || []; }
+async function saveCmds(list) {
+  const cut = Date.now() - 14 * 864e5;
+  const keep = list.filter(c => !['done', 'failed', 'rejected'].includes(c.status) || (c.doneAt || c.at) > cut);
+  await putDoc('cmds', keep.slice(-80));
+}
+
+// ── login ──
+const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Bahut baar galat password. 15 minute baad try karo.' } });
+router.post('/login', loginLimit, (req, res) => {
+  if (pass().length < 8 || secret().length < 24) return res.status(503).json({ error: 'OM_APP_PASSWORD Railway mein set nahi hai' });
+  if (!same(sha(req.body?.password || ''), sha(pass()))) return res.status(401).json({ error: 'Password galat hai' });
+  const v = `${Date.now() + 30 * 864e5}.${crypto.randomBytes(9).toString('base64url')}`;
+  res.set('Set-Cookie', `om_s=${v}.${sign(v)}; Max-Age=${30 * 86400}; ${cookieFlags(req)}`);
+  res.json({ ok: true });
+});
+router.post('/logout', (req, res) => {
+  res.set('Set-Cookie', `om_s=; Max-Age=0; ${cookieFlags(req)}`);
+  res.json({ ok: true });
+});
+
+// ── phone ──
+router.get('/data', needSession, async (req, res) => {
+  try { res.json({ snap: await getDoc('snapshot'), cmds: (await getCmds()).slice(-40) }); }
+  catch (e) { res.status(500).json({ error: 'data: ' + e.message }); }
+});
+
+router.post('/cmd', needSession, async (req, res) => {
+  const text = clean(req.body?.text, 600);
+  const kind = req.body?.kind === 'ask' ? 'ask' : 'hukum';
+  if (!text) return res.status(400).json({ error: 'text required' });
+  const list = await getCmds();
+  if (list.filter(c => ['waiting', 'approved', 'confirm'].includes(c.status)).length >= 30) return res.status(429).json({ error: 'Pehle ke kaam baaki hain' });
+  // a question is read-only, so it goes straight to the laptop; a command waits for "Haan"
+  const item = { id: newId(kind === 'ask' ? 'q' : 'c'), kind, text, status: kind === 'ask' ? 'approved' : 'waiting', at: Date.now() };
+  list.push(item); await saveCmds(list);
+  res.json({ ok: true, item });
+});
+
+router.post('/cmd/:id', needSession, async (req, res) => {
+  const list = await getCmds();
+  const c = list.find(x => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  const action = req.body?.action;
+  if (action === 'reject') {
+    if (!['waiting', 'confirm'].includes(c.status)) return res.status(409).json({ error: 'ab nahi badal sakta' });
+    c.status = 'rejected'; c.result = 'Aapne mana kiya'; c.doneAt = Date.now();
+  } else if (action === 'approve') {
+    if (c.type === 'exit') {
+      if (c.status !== 'confirm') return res.status(409).json({ error: 'ab nahi badal sakta' });
+      const name = clean(req.body?.confirmName, 120);
+      if (!name || norm(name) !== norm(c.name)) return res.status(400).json({ error: 'Poora naam theek se likho' });
+      const steps = (Array.isArray(req.body?.steps) ? req.body.steps : c.steps || []).filter(s => s === 'gmail' || s === 'slack');
+      if (!steps.length) return res.status(400).json({ error: 'Gmail ya Slack chuno' });
+      c.confirmName = name; c.steps = steps;
+    } else if (c.status !== 'waiting') return res.status(409).json({ error: 'ab nahi badal sakta' });
+    c.status = 'approved'; c.okAt = Date.now();
+  } else return res.status(400).json({ error: 'action?' });
+  await saveCmds(list);
+  res.json({ ok: true, item: c });
+});
+
+// ── laptop task ──
+router.post('/snapshot', needKey, async (req, res) => {
+  const s = req.body;
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return res.status(400).json({ error: 'object required' });
+  if (JSON.stringify(s).length > 4e6) return res.status(413).json({ error: 'too big' });
+  s.at = Number(s.at) || Date.now();
+  if (s.keepIt) {   // the laptop did not rebuild IT data this run: keep the last one
+    const old = await getDoc('snapshot');
+    if (old && old.it) s.it = old.it;
+    delete s.keepIt;
+  }
+  await putDoc('snapshot', s);
+  res.json({ ok: true, at: s.at });
+});
+
+router.get('/agent/cmds', needKey, async (req, res) => {
+  res.json({ cmds: (await getCmds()).filter(c => ['waiting', 'approved', 'confirm', 'running'].includes(c.status)) });
+});
+
+router.post('/agent/cmd/:id', needKey, async (req, res) => {
+  const list = await getCmds();
+  const c = list.find(x => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  const b = req.body || {};
+  const st = b.status;
+  if (!['running', 'done', 'failed', 'rejected', 'confirm'].includes(st)) return res.status(400).json({ error: 'status?' });
+  // the laptop may turn a plain command into an exit card, never approve one itself
+  if (st === 'confirm') {
+    if (!b.email || !b.name) return res.status(400).json({ error: 'email and name required' });
+    c.type = 'exit'; c.email = clean(b.email, 120).toLowerCase(); c.name = clean(b.name, 120);
+    c.steps = (Array.isArray(b.steps) ? b.steps : ['gmail', 'slack']).filter(s => s === 'gmail' || s === 'slack');
+  }
+  c.status = st;
+  if (b.result != null) c.result = String(b.result).replace(/\r/g, '').trim().slice(0, 1500);
+  if (['done', 'failed', 'rejected'].includes(st)) c.doneAt = Date.now();
+  await saveCmds(list);
+  res.json({ ok: true });
+});
+
+module.exports = router;
