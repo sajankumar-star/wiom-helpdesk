@@ -129,6 +129,7 @@ app.use('/api/kb', kbRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/offboarding', offboardingRoutes);
+app.use('/api/om', require('./routes/om'));
 
 // ── WhatsApp Webhook (Twilio) ──────────────────────────────────────────────────
 app.post('/api/whatsapp/incoming', async (req, res) => {
