@@ -22,7 +22,21 @@ router.post('/notify', async (req, res) => {
   if (!process.env.OM_ACTION_KEY) return res.status(503).json({ error: 'OM_ACTION_KEY not configured' });
   if (!omKeyOk(req)) return res.status(401).json({ error: 'Invalid OM key' });
 
-  const client  = req.app.locals.slackClient;
+  // Use the running bot if there is one; otherwise (SLACK_DISABLED stops the
+  // socket bot) post over Slack's Web API with the same bot token.
+  const botToken = process.env.SLACK_BOT_TOKEN && process.env.SLACK_BOT_TOKEN !== 'FILL_KARO' ? process.env.SLACK_BOT_TOKEN : '';
+  const client  = req.app.locals.slackClient || (botToken && {
+    chat: { postMessage: async (msg) => {
+      const r = await fetch('https://slack.com/api/chat.postMessage', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${botToken}`, 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(msg),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!d.ok) { const e = new Error(d.error || ('http ' + r.status)); e.data = d; throw e; }
+      return d;
+    } },
+  });
   const adminId = process.env.ADMIN_EMAIL_SLACK_ID || process.env.ADMIN_SLACK_USER_ID || process.env.SAJAN_SLACK_ID;
   if (!client || !adminId || adminId === 'FILL_KARO') return res.status(503).json({ error: 'Slack bot or admin Slack id not configured' });
 
