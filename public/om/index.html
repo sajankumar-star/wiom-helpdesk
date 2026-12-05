@@ -82,6 +82,8 @@ button.row:active,a.row:active{background:var(--el2)}
 .k-red{background:rgba(255,91,79,.15);color:var(--red)}.k-amber{background:rgba(255,179,64,.14);color:var(--amber)}.k-blue{background:rgba(90,169,255,.14);color:var(--blue)}.k-green{background:rgba(58,214,140,.13);color:var(--green)}.k-gold{background:rgba(245,184,61,.14);color:var(--goldt)}.k-grey{background:rgba(255,255,255,.07);color:var(--t2)}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
 .more{width:100%;min-height:48px;text-align:center;color:var(--gold);font-weight:600;font-size:.92rem;border-top:.5px solid var(--sep)}
+.fold{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:22px 0 8px;padding:0 4px;color:var(--t2);font-weight:600;font-size:.92rem}
+.fold[aria-expanded=true] .chev{transform:rotate(90deg)}
 /* first */
 .first{display:block;width:100%;background:linear-gradient(160deg,#2a2112,#17140e 70%);border:1px solid rgba(245,184,61,.28);border-radius:24px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
 .first .lab{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--goldt);margin-bottom:10px}
@@ -90,16 +92,6 @@ button.row:active,a.row:active{background:var(--el2)}
 .first .who b{font-size:1.1rem;font-weight:700}
 .first p{margin:8px 0 14px;color:#e2ddd2;font-size:.98rem;line-height:1.4}
 .first .go{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:var(--gold);color:#1d1300;font-weight:700;font-size:.95rem}
-/* inbox health */
-.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--el2);gap:2px;margin:4px 0 14px}
-.bar i{display:block;height:100%;border-radius:2px;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
-.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.lg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:var(--el2);min-height:64px}
-.lg span{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--t2);font-weight:600}
-.lg span i{width:8px;height:8px;border-radius:50%}
-.lg b{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.ctitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.ctitle b{font-size:1rem;font-weight:700}.ctitle span{font-size:.8rem;color:var(--t3);font-weight:600}
 /* metric tiles */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{display:flex;flex-direction:column;gap:2px;background:var(--el);border-radius:20px;padding:14px;min-height:122px;width:100%}
@@ -251,7 +243,7 @@ const svg = (k, cls) => { const s = document.createElementNS("http://www.w3.org/
 const chev = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 8 14"); s.setAttribute("class", "chev"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'; return s; };
 const icon = (k, tone, text) => { const d = h("div", "ic k-" + tone); if (text != null) d.textContent = text; else d.append(svg(k)); return d; };
 
-const S = { snap: null, cmds: [], tab: "aaj", src: "all", q: "", mode: "ask", draft: { ask: "", hukum: "" }, open: {}, loading: true, err: "" };
+const S = { snap: null, cmds: [], seen: {}, tab: "aaj", src: "all", q: "", mode: "ask", draft: { ask: "", hukum: "" }, open: {}, loading: true, err: "" };
 try { S.tab = localStorage.getItem("om-tab") || "aaj"; } catch {}
 const api = async (path, body) => {
   const r = await fetch("/api/omapp/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" } : { credentials: "same-origin" });
@@ -290,7 +282,7 @@ async function load(quiet) {
   $("refresh").classList.add("spin");
   try {
     const d = await api("data"); const j = JSON.stringify(d);
-    S.snap = d.snap; S.cmds = d.cmds || []; S.err = ""; $("login").hidden = true; $("app").hidden = false;
+    S.snap = d.snap; S.cmds = d.cmds || []; S.seen = d.seen || {}; S.err = ""; $("login").hidden = true; $("app").hidden = false;
     try { localStorage.setItem(CACHE, j); localStorage.setItem("om-in", "1"); } catch {}
     if (j === lastJson && !S.loading && quiet && !pending) { $("refresh").classList.remove("spin"); return; }
     lastJson = j;
@@ -324,6 +316,20 @@ addEventListener("scroll", () => {
 
 // ---------- data ----------
 const msgs = () => (S.snap && S.snap.msgs) || [];
+// a message leaves the dashboard once handled: opened 3 times, "Ho gaya", or a reply draft asked
+const SEEN_MAX = 3;
+const mkey = m => m.id || [m.src, m.who, m.subj].join("|");
+const seenOf = m => S.seen[mkey(m)] || { n: 0 };
+const gone = m => m.cat === "done" || !!seenOf(m).done || seenOf(m).n >= SEEN_MAX;
+const live = () => msgs().filter(m => !gone(m));
+async function mark(m, op) {
+  const k = mkey(m), e = { ...(S.seen[k] || { n: 0 }) };
+  if (op === "view") e.n = (e.n || 0) + 1;
+  if (op === "done") e.done = true;
+  if (op === "undo") { e.done = false; e.n = 0; }
+  S.seen = { ...S.seen, [k]: e };
+  try { const r = await api("seen", { id: k, op }); S.seen = r.seen || S.seen; } catch {}
+}
 const IT = () => (S.snap && S.snap.it) || null;
 const openCmds = () => S.cmds.filter(c => ["waiting", "confirm"].includes(c.status));
 const proms = () => ((S.snap && S.snap.promises) || []).filter(p => !p.done);
@@ -351,7 +357,7 @@ function draw(keepScroll) {
   const sa = S.snap && S.snap.at;
   if (S.err) { const d = h("div", "strip bad"); d.append(svg("warn"), h("span", "", S.err)); st.append(d); }
   else if (sa && Date.now() - sa > STALE) { const d = h("div", "strip warn"); d.append(svg("warn"), h("span", "", `Laptop se aakhri data ${ago(sa)} aaya. Laptop band ho to naya data nahi aata.`)); st.append(d); }
-  const ms = msgs().filter(m => m.cat === "urgent" || m.cat === "reply").length;
+  const ms = live().filter(m => m.cat === "urgent" || m.cat === "reply").length;
   $("n-msg").textContent = ms || ""; $("n-it").textContent = openCmds().length || ""; $("n-aur").textContent = ((S.snap && S.snap.sec) || []).length || "";
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
   const main = $("main"); main.replaceChildren(); const box = h("div", keepScroll ? "" : "scr"); main.append(box);
@@ -381,7 +387,7 @@ function aaj(box) {
     const o = h("div", "onb"); [["Laptop chalu rakho", "OM ka laptop task har kuch der mein chalta hai."], ["Wo Gmail, Slack aur IT data padhega", "aur yahan bhej dega."], ["Phir yahan sab dikhega", "Ye page har minute khud taaza hota hai."]].forEach(([a, b], i) => { const st = h("div", "stp"); const tx = h("div"); tx.append(h("b", "", a), h("div", "", b)); st.append(h("div", "n", String(i + 1)), tx); o.append(st); });
     c.append(o); box.append(c); return;
   }
-  const all = msgs(), cnt = k => all.filter(m => (m.cat || "fyi") === k).length;
+  const all = live(), cnt = k => all.filter(m => (m.cat || "fyi") === k).length;
   const u = cnt("urgent"), rp = cnt("reply"), mt = (s.meetings || []).filter(x => x.at > Date.now() - 30 * 60000).sort((a, b) => a.at - b.at);
   const parts = [];
   if (u) parts.push([u, u === 1 ? " kaam turant" : " kaam turant"]);
@@ -392,24 +398,24 @@ function aaj(box) {
   else lead.textContent = "Sab shaant hai. Koi zaroori kaam baaki nahi.";
   box.append(lead);
   // the one thing
-  const f = s.first || all.find(m => m.cat === "urgent") || all.find(m => m.cat === "reply");
+  const fm = s.first && msgs().find(m => m.who === s.first.who && (!s.first.src || m.src === s.first.src));
+  const f = (s.first && !(fm && gone(fm)) ? s.first : null) || all.find(m => m.cat === "urgent") || all.find(m => m.cat === "reply");
+  const fMsg = f && (all.find(m => m.who === f.who && (!f.src || m.src === f.src)) || fm);
   if (f) {
     const b = h("button", "first"); const lab = h("div", "lab"); lab.append(svg("star"), document.createTextNode("Sabse pehle ye")); b.append(lab);
     const who = h("div", "who"); const [k, tone] = SRC[f.src] || ["inbox", "gold"]; who.append(icon(k, tone), h("b", "", f.who || "")); b.append(who);
     b.append(h("p", "", f.what || f.line || f.subj || ""));
     const g = h("div", "go", "Dekho"); g.append(chev()); b.append(g);
-    b.onclick = () => openMsg(all.find(m => m.who === f.who && (!f.src || m.src === f.src)) || { who: f.who, src: f.src, line: f.what || f.line, subj: f.subj, link: f.link }); box.append(b);
+    b.onclick = () => openMsg(fMsg || { who: f.who, src: f.src, line: f.what || f.line, subj: f.subj, link: f.link }); box.append(b);
   }
   // waiting for a yes
   const oc = openCmds();
   if (oc.length) { const g = h("div", "group"); const r = h("button", "row"); r.append(icon("bolt", "gold")); const m = h("div", "m"); m.append(h("div", "t", `${oc.length} kaam aapki haan ka intezaar kar rahe`), h("div", "s1", oc[0].text || "")); r.append(m, chev()); r.onclick = () => go("it"); g.append(r); g.style.marginBottom = "12px"; box.append(g); }
-  // inbox health
-  if (all.length) {
-    const c = h("div", "card"); const ct = h("div", "ctitle"); ct.append(h("b", "", "Inbox ka haal"), h("span", "", all.length + " sandesh"));
-    const bar = h("div", "bar"); ["urgent", "reply", "fyi", "done"].forEach(k => { const n = cnt(k); if (!n) return; const i = h("i"); i.style.flexGrow = n; i.style.background = CAT[k][2]; bar.append(i); });
-    const lg = h("div", "legend");
-    ["urgent", "reply", "fyi", "done"].forEach(k => { const b = h("button", "lg"); const sp = h("span"); const dot = h("i"); dot.style.background = CAT[k][2]; sp.append(dot, document.createTextNode(CAT[k][0])); b.append(sp, h("b", "", String(cnt(k)))); b.onclick = () => { S.src = "all"; go("msg"); }; lg.append(b); });
-    c.append(ct, bar, lg); box.append(c);
+  // the other open messages that need Sajan, at most 3; the rest is on Sandesh
+  const rest = all.filter(m => (m.cat === "urgent" || m.cat === "reply") && m !== fMsg);
+  if (rest.length) {
+    sh(box, "Aur zaroori", rest.length > 3 ? `Sab ${rest.length}` : "", rest.length > 3 ? () => { S.src = "all"; go("msg"); } : null);
+    const g = h("div", "group"); rest.slice(0, 3).forEach(m => g.append(msgRow(m))); box.append(g);
   }
   // IT at a glance
   const x = IT();
@@ -435,7 +441,7 @@ function aaj(box) {
 
 // ---------- Sandesh ----------
 function msg(box) {
-  const all = msgs(), f0 = freshness(); head(box, "Sandesh", all.length ? `${all.length} sandesh · AI ne padhe · ${f0.text}` : f0.text, f0.cls);
+  const every = msgs(), all = live(), f0 = freshness(); head(box, "Sandesh", every.length ? `${all.length} khule · ${every.length - all.length} ho gaye · ${f0.text}` : f0.text, f0.cls);
   const seg = h("div", "seg"); seg.setAttribute("role", "group");
   [["all", "Sab"], ["gmail", "Gmail"], ["slack", "Slack"]].forEach(([k, l]) => {
     const n = all.filter(m => (k === "all" || m.src === k) && (m.cat === "urgent" || m.cat === "reply")).length;
@@ -443,13 +449,19 @@ function msg(box) {
     b.onclick = () => { S.src = k; draw(true); }; seg.append(b);
   });
   box.append(seg);
-  const list = all.filter(m => S.src === "all" || m.src === S.src);
-  if (!list.length) { empty(box, "inbox", all.length ? "Yahan kuch nahi" : "Abhi koi sandesh nahi", all.length ? "Doosra filter chuno." : "Laptop task chalne ke baad Gmail aur Slack ke sandesh yahan aayenge."); return; }
-  ["urgent", "reply", "fyi", "done"].forEach(k => {
+  const pick = m => S.src === "all" || m.src === S.src;
+  const list = all.filter(pick), done = every.filter(m => gone(m) && pick(m));
+  if (!list.length) empty(box, "inbox", every.length ? "Sab ho gaya" : "Abhi koi sandesh nahi", every.length ? "Koi khula sandesh nahi bacha." : "Laptop task chalne ke baad Gmail aur Slack ke sandesh yahan aayenge.");
+  ["urgent", "reply", "fyi"].forEach(k => {
     const g = list.filter(m => (m.cat || "fyi") === k).sort((a, b) => (realAt(b) || 0) - (realAt(a) || 0)); if (!g.length) return;
     const d = sh(box, CAT[k][0]); const p = h("span", "pill k-" + CAT[k][1], String(g.length)); d.append(p); d.querySelector("h2").style.flex = "1"; d.style.alignItems = "center";
-    grouped(box, g, "m-" + k, k === "done" || k === "fyi" ? 4 : 8, msgRow);
+    grouped(box, g, "m-" + k, k === "fyi" ? 4 : 8, msgRow);
   });
+  if (done.length) {
+    const t = h("button", "fold"); t.setAttribute("aria-expanded", String(!!S.open.gone));
+    t.append(h("span", "", `Ho gaye / dekh liye · ${done.length}`), chev()); t.onclick = () => { S.open.gone = !S.open.gone; draw(true); }; box.append(t);
+    if (S.open.gone) { const g = h("div", "group"); g.style.opacity = ".7"; done.forEach(m => g.append(msgRow(m))); box.append(g); }
+  }
 }
 
 // ---------- Bolo ----------
@@ -616,17 +628,24 @@ function openMsg(m) {
     d.onclick = async () => {
       d.disabled = true;
       const text = `${app} par ${m.who || ""} ko jawab ka DRAFT banao (bhejna nahi)${m.subj ? ": \"" + m.subj + "\"" : ""}. Unhe chahiye: ${m.line || ""}${m.id ? " [ref " + m.id + "]" : ""}`;
-      try { const r = await api("cmd", { text, kind: "hukum" }); await api("cmd/" + encodeURIComponent(r.item.id), { action: "approve" }); closeSheet(); toast("Draft ban raha hai, " + app + " Drafts mein aayega"); load(true); }
+      try { const r = await api("cmd", { text, kind: "hukum" }); await api("cmd/" + encodeURIComponent(r.item.id), { action: "approve" }); closeSheet(); mark(m, "done"); toast("Draft ban raha hai, " + app + " Drafts mein aayega"); load(true); }
       catch (x) { d.disabled = false; if (x.message !== "login") toast("Nahi hua: " + x.message); }
     };
     acts.append(d);
   }
+  const isGone = gone(m), canMark = !!(m.id || m.who);
+  if (canMark && !isGone) { const dn = h("button", "btn w", "Ho gaya, dashboard se hatao"); dn.onclick = async () => { closeSheet(); await mark(m, "done"); toast("Hata diya"); draw(true); }; acts.append(dn); }
+  if (canMark && isGone && m.cat !== "done") { const un = h("button", "btn w", "Wapas dikhao"); un.onclick = async () => { closeSheet(); await mark(m, "undo"); toast("Wapas aa gaya"); draw(true); }; acts.append(un); }
   body.append(acts);
-  if (m.src === "gmail" || m.src === "slack") body.append(h("p", "note", "Draft sirf banega, bhejega nahi. Aap " + app + " mein padh kar khud bhejoge."));
+  const notes = [];
+  if (m.src === "gmail" || m.src === "slack") notes.push("Draft sirf banega, bhejega nahi. Aap " + app + " mein padh kar khud bhejoge.");
+  if (canMark && !isGone) { const left = SEEN_MAX - (seenOf(m).n + 1); notes.push(left > 0 ? `${left} baar aur kholne par ye apne aap dashboard se hat jayega.` : "Ab ye dashboard se hat jayega."); }
+  notes.forEach(t => body.append(h("p", "note", t)));
+  if (canMark && !isGone) mark(m, "view");
   sh.hidden = false; document.body.classList.add("sheet-on");
   requestAnimationFrame(() => sh.classList.add("on")); setTimeout(() => $("sheetx").focus(), 60);
 }
-function closeSheet() { const sh = $("sheet"); sh.classList.remove("on"); document.body.classList.remove("sheet-on"); setTimeout(() => { sh.hidden = true; }, 280); }
+function closeSheet() { const sh = $("sheet"); sh.classList.remove("on"); document.body.classList.remove("sheet-on"); setTimeout(() => { sh.hidden = true; draw(true); }, 280); }
 $("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
 $("sheetx").onclick = closeSheet;
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
@@ -638,7 +657,7 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden)
 // ---------- start: open at once with the last data, then refresh ----------
 let cached = null;
 try { if (localStorage.getItem("om-in")) cached = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch {}
-if (cached) { S.snap = cached.snap; S.cmds = cached.cmds || []; S.loading = false; lastJson = JSON.stringify(cached); $("app").hidden = false; draw(); load(true); }
+if (cached) { S.snap = cached.snap; S.cmds = cached.cmds || []; S.seen = cached.seen || {}; S.loading = false; lastJson = JSON.stringify(cached); $("app").hidden = false; draw(); load(true); }
 else load();
 }
 </script>

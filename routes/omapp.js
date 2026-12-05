@@ -4,7 +4,8 @@
 // Phone (session cookie after the password):
 //   POST /api/omapp/login {password}        → sets the om_s cookie (30 days)
 //   POST /api/omapp/logout
-//   GET  /api/omapp/data                    → { snap, cmds }
+//   GET  /api/omapp/data                    → { snap, cmds, seen }
+//   POST /api/omapp/seen {id, op}           → op view | done | undo (a message leaves the dashboard)
 //   POST /api/omapp/cmd {text, kind}        → kind "hukum" waits for "Haan"; "ask" is a read-only question
 //   POST /api/omapp/cmd/:id {action, confirmName?}   action approve | reject
 // Laptop task (header x-om-action-key = OM_ACTION_KEY):
@@ -98,8 +99,26 @@ router.post('/logout', (req, res) => {
 
 // ── phone ──
 router.get('/data', needSession, async (req, res) => {
-  try { res.json({ snap: await getDoc('snapshot'), cmds: (await getCmds()).slice(-40) }); }
+  try { res.json({ snap: await getDoc('snapshot'), cmds: (await getCmds()).slice(-40), seen: (await getDoc('seen')) || {} }); }
   catch (e) { res.status(500).json({ error: 'data: ' + e.message }); }
+});
+
+// which messages Sajan has opened or cleared, so a handled one leaves the dashboard
+// on every device: { "<msg id>": { n: times opened, done: true|undefined, at } }
+router.post('/seen', needSession, async (req, res) => {
+  const id = clean(req.body?.id, 120), op = req.body?.op;
+  if (!id || !['view', 'done', 'undo'].includes(op)) return res.status(400).json({ error: 'id and op required' });
+  const seen = (await getDoc('seen')) || {};
+  const e = seen[id] || { n: 0 };
+  if (op === 'view') e.n = (e.n || 0) + 1;
+  if (op === 'done') e.done = true;
+  if (op === 'undo') { e.done = false; e.n = 0; }
+  e.at = Date.now(); seen[id] = e;
+  const cut = Date.now() - 10 * 864e5;   // keep 10 days, at most 500 entries
+  const keep = Object.entries(seen).filter(([, v]) => v.at > cut).sort((a, b) => b[1].at - a[1].at).slice(0, 500);
+  const out = Object.fromEntries(keep);
+  await putDoc('seen', out);
+  res.json({ ok: true, seen: out });
 });
 
 router.post('/cmd', needSession, async (req, res) => {
