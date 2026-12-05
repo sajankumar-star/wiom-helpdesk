@@ -22,7 +22,7 @@
    TYPE iPhone system font, tabular numbers; 1rem follows the iPhone text size
    LAYOUT full screen, iOS large titles, inset grouped lists, glass tab bar; bars hide while reading */
 :root{color-scheme:dark;--bg:#08080b;--el:#141419;--el2:#1e1e25;--sep:rgba(255,255,255,.075);--t1:#f5f3ee;--t2:#a3a2aa;--t3:#86858f;
---gold:#f5b83d;--goldt:#ffd27a;--red:#ff5b4f;--amber:#ffb340;--blue:#5aa9ff;--green:#3ad68c;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+--gold:#f5b83d;--goldt:#ffd27a;--red:#ff5b4f;--amber:#ffb340;--blue:#5aa9ff;--green:#3ad68c;--badge:#d42b22;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
 html{font-size:17px}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -103,14 +103,14 @@ button.row:active,a.row:active{background:var(--el2)}
 .tile .meter{height:4px;border-radius:99px;background:var(--el2);margin-top:8px;overflow:hidden}
 .tile .meter i{display:block;height:100%;border-radius:99px}
 /* timeline */
-.when{width:58px;flex:none;font-weight:700;font-size:.9rem;padding-top:2px}
+.when{min-width:3.6rem;flex:none;font-weight:700;font-size:.9rem;padding-top:2px}
 .when small{display:block;color:var(--t3);font-size:.72rem;font-weight:600}
 /* segmented control */
 .seg{display:flex;gap:2px;background:var(--el);border-radius:12px;padding:3px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--el2);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.seg em{font-style:normal;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 6px}
+.seg em{font-style:normal;background:var(--badge);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 6px}
 /* search */
 .search{display:flex;align-items:center;gap:8px;background:var(--el);border-radius:12px;padding:0 12px;min-height:44px;margin-bottom:10px}
 .search svg{width:17px;height:17px;color:var(--t3)}
@@ -152,7 +152,7 @@ input.f:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(
 .tabs button[aria-current=true]{color:var(--t1)}
 .tabs button[aria-current=true] svg{color:var(--gold)}
 .tabs svg{width:25px;height:25px}
-.tabs .n{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;min-width:18px;padding:1px 5px;text-align:center;border:2px solid #1a1a20}
+.tabs .n{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--badge);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;min-width:18px;padding:1px 5px;text-align:center;border:2px solid #1a1a20}
 .tabs .n:empty{display:none}
 .orb{width:60px;height:60px;margin-top:-30px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 0 5px var(--bg),0 0 26px rgba(245,184,61,.6)}
 .tabs .mid[aria-current=true] .orb{box-shadow:0 0 0 5px var(--bg),0 0 0 7px rgba(245,184,61,.7),0 0 34px rgba(245,184,61,.7)}
@@ -256,7 +256,7 @@ let tt = 0;
 const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2300); };
 const ago = ms => { if (!ms) return ""; const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "abhi" : m < 60 ? m + " min pehle" : m < 1440 ? Math.round(m / 60) + " ghante pehle" : Math.round(m / 1440) + " din pehle"; };
 const tm = ms => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).replace(" ", " ");
-const dayName = ms => { const d = new Date(ms), t = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(t.toDateString())) / 864e5); return diff === 0 ? "Aaj" : diff === 1 ? "Kal" : diff === -1 ? "Kal gaya" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+const dayName = ms => { const d = new Date(ms), t = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(t.toDateString())) / 864e5); return diff === 0 ? "Aaj" : diff === 1 ? "Kal" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
 const rupee = n => { n = Math.round(Number(n) || 0); return n >= 1e7 ? "₹" + (n / 1e7).toFixed(2).replace(/\.?0+$/, "") + " Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1).replace(/\.0$/, "") + " L" : "₹" + n.toLocaleString("en-IN"); };
 const greet = () => { const x = new Date().getHours(); return x < 5 ? "Shubh ratri" : x < 12 ? "Suprabhat" : x < 17 ? "Namaste" : "Shubh sandhya"; };
 const today = () => { const d = new Date(); return ["Ravivar", "Somvar", "Mangalvar", "Budhvar", "Guruvar", "Shukravar", "Shanivar"][d.getDay()] + ", " + d.getDate() + " " + d.toLocaleDateString("en-IN", { month: "short" }); };
@@ -287,7 +287,7 @@ async function load(quiet) {
     if (j === lastJson && !S.loading && quiet && !pending) { $("refresh").classList.remove("spin"); return; }
     lastJson = j;
   }
-  catch (x) { if (x.message === "login") { forget(); $("refresh").classList.remove("spin"); return; } S.err = navigator.onLine ? "Server se data nahi aaya (" + x.message + "). Neeche purana data hai." : "Internet nahi hai. Purana data dikh raha hai."; }
+  catch (x) { if (x.message === "login") { forget(); $("refresh").classList.remove("spin"); return; } S.err = !navigator.onLine || /fetch|network/i.test(x.message) ? "Internet ya server tak nahi pahunch paye. Purana data dikh raha hai." : "Server se data nahi aaya (" + x.message + "). Purana data dikh raha hai."; }
   $("refresh").classList.remove("spin");
   S.loading = false;
   if (quiet && typing()) { pending = true; return; }   // never wipe what Sajan is typing
@@ -528,7 +528,7 @@ function it(box) {
   if (oc.length) { sh(box, "Aapki haan chahiye", String(oc.length)); oc.forEach(c => box.append(cmdCard(c))); }
   if (!x) { empty(box, "laptop", "IT data abhi nahi aaya", "Laptop task IT Hub se data laakar yahan rakhega."); return; }
   // search people
-  const sr = h("label", "search"); sr.append(svg("search")); const pi = h("input"); pi.type = "search"; pi.placeholder = "Naam, email ya team dhoondo"; pi.value = S.q; pi.setAttribute("aria-label", "Kisi ko dhoondo"); sr.append(pi); box.append(sr);
+  const sr = h("label", "search"); sr.append(svg("search")); const pi = h("input"); pi.type = "search"; pi.placeholder = "Naam ya email dhoondo"; pi.value = S.q; pi.setAttribute("aria-label", "Kisi ko dhoondo"); sr.append(pi); box.append(sr);
   const pr = h("div"); box.append(pr);
   const drawP = () => {
     pr.replaceChildren(); const q = S.q.toLowerCase().trim(); if (q.length < 2) return;
@@ -659,6 +659,7 @@ let cached = null;
 try { if (localStorage.getItem("om-in")) cached = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch {}
 if (cached) { S.snap = cached.snap; S.cmds = cached.cmds || []; S.seen = cached.seen || {}; S.loading = false; lastJson = JSON.stringify(cached); $("app").hidden = false; draw(); load(true); }
 else load();
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/om/sw.js", { scope: "/om/" }).catch(() => {}));
 }
 </script>
 </body>
