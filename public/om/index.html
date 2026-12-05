@@ -8,438 +8,657 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OM">
-<meta name="theme-color" content="#0a0a0d">
+<meta name="theme-color" content="#08080b">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/om/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/om/om-logo.png">
 <link rel="icon" href="/om/om-logo.png">
 <style>
-/* VOICE calm, sure, one person's command app
-   IDEA a lit diya at night: one gold flame (the Om orb) and work glowing out of the dark
-   PICTURE the Om orb in the tab bar; Aaj opens with the one thing to do first
-   COLOUR night #0a0a0d, ivory #f4efe4, gold #f2b434; status red / green / blue only
-   TYPE iPhone system font; 1rem follows the iPhone text size
-   LAYOUT full screen, one column, glass tab bar; bars hide while reading, the orb stays */
-:root{color-scheme:dark;--bg:#0a0a0d;--card:#15151b;--card2:#1c1c24;--line:rgba(255,255,255,.08);--ink:#f4efe4;--mut:#a8a5ad;--faint:#8d8a95;
---gold:#f2b434;--gold2:#ffd77a;--red:#ff5a4e;--green:#3fd68f;--blue:#62a8ff;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+/* VOICE calm, sure: one person's command centre, spoken in Hinglish
+   IDEA a diya at night: deep black, crisp white type, one gold flame (the Om orb)
+   PICTURE the Om orb in the tab bar; each screen opens with a large iOS title
+   COLOUR night #08080b, raised #141419, text #f5f3ee, gold #f5b83d only for action;
+          red / amber / blue / green only as status, never decoration
+   TYPE iPhone system font, tabular numbers; 1rem follows the iPhone text size
+   LAYOUT full screen, iOS large titles, inset grouped lists, glass tab bar; bars hide while reading */
+:root{color-scheme:dark;--bg:#08080b;--el:#141419;--el2:#1e1e25;--sep:rgba(255,255,255,.075);--t1:#f5f3ee;--t2:#a3a2aa;--t3:#86858f;
+--gold:#f5b83d;--goldt:#ffd27a;--red:#ff5b4f;--amber:#ffb340;--blue:#5aa9ff;--green:#3ad68c;--f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
 html{font-size:17px}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(90% 420px at 75% -60px,rgba(242,180,52,.16),transparent 70%) no-repeat,var(--bg);color:var(--ink);font-family:var(--f);font-size:.94rem;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100svh}
+body{margin:0;background:var(--bg);color:var(--t1);font-family:var(--f);font-size:1rem;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100svh;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:380px;pointer-events:none;background:radial-gradient(70% 100% at 85% -30%,rgba(245,184,61,.13),transparent 70%);z-index:-1}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
-.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left))}
-/* login */
-.login{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
-.login img{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 60px rgba(242,180,52,.5)}
-.login h1{margin:6px 0 0;font-size:2rem;letter-spacing:-.03em}
-.login p{margin:0;color:var(--mut)}
-.login form{display:grid;gap:10px;width:min(320px,86vw);margin-top:8px}
-input,textarea{width:100%;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:max(16px,.94rem)}
-input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,180,52,.18)}
-.btn{min-height:44px;border-radius:14px;padding:0 16px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
-.btn.p{background:var(--gold);color:#1b1100;border-color:var(--gold)}
-.btn.r{background:var(--red);color:#fff;border-color:var(--red)}
-.btn:disabled{opacity:.4}
-.err{color:var(--red);font-weight:600;min-height:1.2em}
-/* header */
-.hd{display:flex;align-items:center;gap:12px;padding:4px 0 14px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 70%,transparent);padding-top:calc(env(safe-area-inset-top,0px) + 6px);margin-top:calc(-1 * env(safe-area-inset-top,0px) - 10px);transition:transform .28s,opacity .2s}
-.hd img{width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 18px rgba(242,180,52,.45)}
-.hd .t{flex:1}
-.hd h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
-.hd small{display:block;color:var(--mut);font-size:.76rem;font-weight:600}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:middle}
-.dot.old{background:var(--gold)}.dot.bad{background:var(--red)}
-.ib{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
-.ib svg{width:20px;height:20px}
-.strip{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;font-weight:600;margin-bottom:12px;font-size:.88rem}
-.strip.warn{background:rgba(242,180,52,.12);color:var(--gold2);border:1px solid rgba(242,180,52,.3)}
-.strip.bad{background:rgba(255,90,78,.12);color:var(--red);border:1px solid rgba(255,90,78,.3)}
-/* cards */
-.big{font-size:1.9rem;font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:6px 0 4px}
-.sub{color:var(--mut);margin:0 0 14px;font-size:.88rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;margin-bottom:12px}
-.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 2px 10px;font-size:1.08rem;font-weight:700}
-.lbl span{font-size:.8rem;color:var(--faint);font-weight:600}
-.first{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;padding:16px;border-radius:24px;margin-bottom:12px;background:linear-gradient(135deg,rgba(242,180,52,.22),rgba(242,180,52,.05));border:1px solid rgba(242,180,52,.4)}
-.first small{grid-column:1/-1;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
-.first b{display:block;font-size:1.05rem}
-.first span{color:var(--mut);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.first em{font-style:normal;background:var(--gold);color:#1b1100;font-weight:700;border-radius:14px;padding:0 16px;min-height:44px;display:grid;place-items:center}
-.day{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
-.rg{position:relative;width:120px;height:120px}.rg svg{width:100%;height:100%;transform:rotate(-90deg)}
-.rg div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.rg b{font-size:2rem;font-weight:800;letter-spacing:-.04em;line-height:1}.rg span{font-size:.7rem;color:var(--mut);font-weight:600}
-.lg{display:grid;gap:2px}
-.lg button{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--mut);font-size:.88rem;text-align:left}
-.lg i{width:10px;height:10px;border-radius:50%;flex:none}.lg b{margin-left:auto;color:var(--ink);font-size:1rem}
-@container (max-width:17rem){.day{grid-template-columns:1fr;justify-items:center}.lg{width:100%}}
-.dayc{container-type:inline-size}
-.brief{background:linear-gradient(140deg,rgba(242,180,52,.15),rgba(242,180,52,.03) 65%),var(--card);border-color:rgba(242,180,52,.26)}
-.brief .h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--gold2)}
-.brief p{margin:8px 0 0;white-space:pre-wrap}
-.play{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--gold);color:#1b1100;border-radius:99px;padding:0 14px;min-height:40px;font-size:.82rem;font-weight:700}
-.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.w{border-radius:22px;padding:14px;background:var(--card);border:1px solid var(--line);min-height:104px;display:flex;flex-direction:column;text-align:left}
-.w .k{font-size:.8rem;color:var(--mut);font-weight:600}
-.w .v{margin-top:auto;font-size:clamp(1.4rem,7.5vw,1.9rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w .s{font-size:.76rem;color:var(--faint);font-weight:600}
-.w.full{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
-.tm{font-size:1.35rem;font-weight:800;color:var(--gold2);white-space:nowrap}
-/* lists */
-.list{border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden}
-.row{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border-top:1px solid var(--line);width:100%;text-align:left}
-.row:first-child{border-top:0}
-.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:none;margin-top:2px}
-.row .m{flex:1}
-.row .m b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .m .s{display:block;font-size:.84rem;color:var(--mut)}
-.row .m .ai{display:block;font-size:.9rem;color:var(--gold2);margin-top:2px}
-.row .r{text-align:right;font-size:.76rem;color:var(--faint);font-weight:600;flex:none;white-space:nowrap}
-.row .r b{display:block;font-size:.9rem;color:var(--ink)}
-.row .more{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
-.row a{color:var(--gold2);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
-.c-red{background:rgba(255,90,78,.14);color:var(--red)}.c-gold{background:rgba(242,180,52,.14);color:var(--gold2)}.c-blue{background:rgba(98,168,255,.14);color:var(--blue)}.c-green{background:rgba(63,214,143,.13);color:var(--green)}
-.sec{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:18px 4px 8px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:.88rem}
-.chip[aria-pressed=true]{background:var(--ink);color:#111}
-.chip em{font-style:normal;color:var(--red);margin-left:5px;font-weight:800}
-.empty{text-align:center;color:var(--mut);padding:30px 16px}
-.empty::before{content:"";display:block;width:52px;height:52px;margin:0 auto 12px;border-radius:50%;background:url(/om/om-logo.png) center/cover;opacity:.55}
-/* IT */
-.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.nums div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
-.nums b{display:block;font-size:clamp(1.2rem,6.4vw,1.6rem);font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nums span{font-size:.8rem;color:var(--mut);font-weight:600}
-.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
-.cmd{border:1px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card);display:grid;gap:8px;margin-bottom:8px}
-.cmd.danger{border-color:rgba(255,90,78,.5);background:rgba(255,90,78,.06)}
-.cmd .q{font-weight:600}.cmd .res{white-space:pre-wrap;color:var(--mut);font-size:.9rem}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:99px;font-weight:600}
-.chk input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
-.note{color:var(--faint);font-size:.8rem;margin:6px 2px 0}
-.report{white-space:pre-wrap;font-size:.88rem;max-height:340px;overflow-y:auto}
+svg{flex:none}
+.wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 52px) max(16px,env(safe-area-inset-right)) calc(118px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left))}
+/* top bar: small title appears once the large title scrolls away (iOS) */
+.nav{position:fixed;z-index:15;top:0;left:0;right:0;padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));height:calc(env(safe-area-inset-top,0px) + 48px);display:flex;align-items:center;gap:8px;transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .2s,border-color .2s;border-bottom:.5px solid transparent}
+body.scrolled .nav{background:rgba(12,12,16,.78);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border-bottom-color:var(--sep)}
+.nav .st{flex:1;text-align:center;font-weight:700;font-size:1rem;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;padding-left:44px}
+body.scrolled .nav .st{opacity:1;transform:none}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--t2)}
+.ib svg{width:21px;height:21px}
+.ib.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+body.hide .nav{transform:translateY(-100%)}
+/* large title block */
+.eyebrow{display:flex;align-items:center;gap:6px;color:var(--t2);font-size:.8rem;font-weight:600;letter-spacing:.01em;margin:4px 0 2px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(58,214,140,.18)}
+.dot.old{background:var(--amber);box-shadow:0 0 0 3px rgba(255,179,64,.18)}.dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(255,91,79,.18)}
+h1.lt{margin:0 0 14px;font-size:2.05rem;line-height:1.08;font-weight:800;letter-spacing:-.035em}
+.lead{margin:-6px 0 18px;color:var(--t2);font-size:1rem}
+.lead b{color:var(--t1);font-weight:700}
+/* strips */
+.strip{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;font-weight:600;margin:0 0 14px;font-size:.85rem;line-height:1.35}
+.strip svg{width:18px;height:18px;margin-top:1px}
+.strip.warn{background:rgba(255,179,64,.1);color:var(--amber)}
+.strip.bad{background:rgba(255,91,79,.1);color:var(--red)}
+/* section header */
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 4px 9px}
+.sh h2{margin:0;font-size:1.2rem;font-weight:750;letter-spacing:-.02em}
+.sh button,.sh span{font-size:.88rem;color:var(--gold);font-weight:600;min-height:44px;margin:-14px 0;display:inline-flex;align-items:center}
+.sh span{color:var(--t3)}
+.sh button{min-width:44px;justify-content:flex-end;padding-left:12px}
+.sh .pill{min-height:0;margin:0;font-size:.75rem;padding:3px 9px}
+.sh .pill.k-red{color:var(--red)}.sh .pill.k-amber{color:var(--amber)}.sh .pill.k-blue{color:var(--blue)}.sh .pill.k-green{color:var(--green)}
+/* surfaces */
+.card{background:var(--el);border-radius:22px;padding:16px}
+.group{background:var(--el);border-radius:18px;overflow:hidden}
+.row{display:flex;gap:12px;align-items:center;padding:11px 14px;min-height:60px;width:100%;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:64px;border-top:.5px solid var(--sep)}
+.row.noic+.row::before,.row.noic::before{left:14px}
+button.row:active,a.row:active{background:var(--el2)}
+.ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:.8rem;font-weight:800;flex:none;letter-spacing:-.02em}
+.ic svg{width:20px;height:20px}
+.row .m{flex:1;display:grid;gap:1px}
+.row .t{font-weight:600;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:.84rem;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .s1{font-size:.84rem;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{flex:none;text-align:right;font-size:.8rem;color:var(--t3);font-weight:600;display:grid;justify-items:end;gap:3px}
+.row .r b{font-size:.95rem;color:var(--t1);font-weight:700}
+.chev{width:8px;height:14px;color:var(--t3);flex:none;margin-left:2px}
+.k-red{background:rgba(255,91,79,.15);color:var(--red)}.k-amber{background:rgba(255,179,64,.14);color:var(--amber)}.k-blue{background:rgba(90,169,255,.14);color:var(--blue)}.k-green{background:rgba(58,214,140,.13);color:var(--green)}.k-gold{background:rgba(245,184,61,.14);color:var(--goldt)}.k-grey{background:rgba(255,255,255,.07);color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.more{width:100%;min-height:48px;text-align:center;color:var(--gold);font-weight:600;font-size:.92rem;border-top:.5px solid var(--sep)}
+/* first */
+.first{display:block;width:100%;background:linear-gradient(160deg,#2a2112,#17140e 70%);border:1px solid rgba(245,184,61,.28);border-radius:24px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.first .lab{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--goldt);margin-bottom:10px}
+.first .lab svg{width:14px;height:14px}
+.first .who{display:flex;align-items:center;gap:10px}
+.first .who b{font-size:1.1rem;font-weight:700}
+.first p{margin:8px 0 14px;color:#e2ddd2;font-size:.98rem;line-height:1.4}
+.first .go{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:14px;background:var(--gold);color:#1d1300;font-weight:700;font-size:.95rem}
+/* inbox health */
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--el2);gap:2px;margin:4px 0 14px}
+.bar i{display:block;height:100%;border-radius:2px;transition:flex-grow .6s cubic-bezier(.2,.8,.2,1)}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:14px;background:var(--el2);min-height:64px}
+.lg span{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--t2);font-weight:600}
+.lg span i{width:8px;height:8px;border-radius:50%}
+.lg b{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.ctitle{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ctitle b{font-size:1rem;font-weight:700}.ctitle span{font-size:.8rem;color:var(--t3);font-weight:600}
+/* brief */
+.brief{display:flex;gap:14px;align-items:flex-start}
+.play{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1d1300;display:grid;place-items:center;flex:none}
+.play svg{width:20px;height:20px}
+.brief p{margin:2px 0 0;white-space:pre-wrap;font-size:.98rem;line-height:1.45;color:#e7e3da}
+.brief .h{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+/* metric tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;background:var(--el);border-radius:20px;padding:14px;min-height:122px;width:100%}
+.tile .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:auto}
+.tile .ic{width:32px;height:32px;border-radius:10px}.tile .ic svg{width:17px;height:17px}
+.tile .v{font-size:clamp(1.35rem,7vw,1.75rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:.55em;color:var(--t3);font-weight:700;letter-spacing:-.01em}
+.tile .k{font-size:.82rem;color:var(--t2);font-weight:600}
+.tile .meter{height:4px;border-radius:99px;background:var(--el2);margin-top:8px;overflow:hidden}
+.tile .meter i{display:block;height:100%;border-radius:99px}
+/* timeline */
+.tl .row{align-items:flex-start}
+.when{width:58px;flex:none;font-weight:700;font-size:.9rem;padding-top:2px}
+.when small{display:block;color:var(--t3);font-size:.72rem;font-weight:600}
+/* segmented control */
+.seg{display:flex;gap:2px;background:var(--el);border-radius:12px;padding:3px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--el2);color:var(--t1);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.seg em{font-style:normal;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 6px}
+/* search */
+.search{display:flex;align-items:center;gap:8px;background:var(--el);border-radius:12px;padding:0 12px;min-height:44px;margin-bottom:10px}
+.search svg{width:17px;height:17px;color:var(--t3)}
+.search input{flex:1;border:0;background:none;min-height:44px;padding:0;font-size:max(16px,1rem);outline:none}
+/* forms */
+input.f,textarea{width:100%;min-height:48px;background:var(--el);border:1px solid var(--sep);border-radius:14px;padding:12px 14px;font-size:max(16px,1rem);outline:none;resize:vertical}
+input.f:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,184,61,.16)}
+.btn{min-height:46px;border-radius:14px;padding:0 18px;font-weight:700;background:var(--el2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.p{background:var(--gold);color:#1d1300}.btn.r{background:var(--red);color:#fff}.btn.w{width:100%}
+.btn:disabled{opacity:.38}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;background:var(--el);font-size:.86rem;font-weight:600;color:var(--t2)}
+/* command cards */
+.cmd{background:var(--el);border-radius:18px;padding:14px;display:grid;gap:10px;margin-bottom:10px}
+.cmd.danger{background:linear-gradient(160deg,rgba(255,91,79,.13),rgba(255,91,79,.04));border:1px solid rgba(255,91,79,.35)}
+.cmd .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--t3);font-weight:600}
+.cmd .q{font-weight:650;font-size:1rem}
+.cmd .res{white-space:pre-wrap;color:var(--t2);font-size:.92rem;line-height:1.45;background:var(--el2);border-radius:12px;padding:10px 12px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--el2);border-radius:12px;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--red);margin:0}
+.note{color:var(--t3);font-size:.8rem;line-height:1.4;margin:8px 4px 0}
 /* bolo */
-.orbw{display:grid;place-items:center;padding:8px 0 4px}
-.orbbig{width:150px;height:150px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 60px rgba(242,180,52,.5),0 0 140px rgba(242,180,52,.22)}
-.qs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.orbw{display:grid;place-items:center;margin:4px 0 18px}
+.orbbig{width:132px;height:132px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 0 1px rgba(245,184,61,.35),0 0 50px rgba(245,184,61,.45),0 0 120px rgba(245,184,61,.2);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 1px rgba(245,184,61,.45),0 0 70px rgba(245,184,61,.6),0 0 150px rgba(245,184,61,.28)}}
+.report{white-space:pre-wrap;font-size:.88rem;line-height:1.5;max-height:360px;overflow-y:auto;color:#e2ded5}
+/* empty */
+.empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:28px 18px;color:var(--t2);font-size:.92rem}
+.empty b{color:var(--t1);font-size:1.02rem}
+.empty .em{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--el2);color:var(--t3);margin-bottom:4px}
+.empty .em svg{width:24px;height:24px}
+.onb{text-align:left;display:grid;gap:12px}
+.onb .stp{display:flex;gap:12px;align-items:flex-start}
+.onb .n{width:28px;height:28px;border-radius:50%;background:var(--el2);display:grid;place-items:center;font-weight:800;font-size:.8rem;flex:none}
 /* tab bar */
-.tabs{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;height:72px;border-radius:30px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:rgba(28,28,34,.76);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 34px rgba(0,0,0,.55);transition:background-color .25s,border-color .25s,box-shadow .25s}
-.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;color:var(--faint);font-size:.65rem;font-weight:600;position:relative;transition:opacity .2s,transform .28s}
-.tabs button[aria-current=true]{color:var(--gold)}
+.tabs{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;height:70px;border-radius:28px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:rgba(26,26,32,.78);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:.5px solid rgba(255,255,255,.1);box-shadow:0 12px 30px rgba(0,0,0,.55);transition:background-color .25s,border-color .25s,box-shadow .25s}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:60px;color:var(--t3);font-size:.66rem;font-weight:600;position:relative;transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.2,1),color .2s}
+.tabs button[aria-current=true]{color:var(--t1)}
+.tabs button[aria-current=true] svg{color:var(--gold)}
 .tabs svg{width:25px;height:25px}
-.tabs .n{position:absolute;top:4px;left:calc(50% + 5px);font-style:normal;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 5px;border:2px solid #1c1c22}
+.tabs .n{position:absolute;top:5px;left:calc(50% + 6px);font-style:normal;background:var(--red);color:#fff;font-size:.66rem;font-weight:800;border-radius:99px;min-width:18px;padding:1px 5px;text-align:center;border:2px solid #1a1a20}
 .tabs .n:empty{display:none}
-.orb{width:62px;height:62px;margin-top:-32px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 0 6px var(--bg),0 0 30px rgba(242,180,52,.6)}
+.orb{width:60px;height:60px;margin-top:-30px;border-radius:50%;background:url(/om/om-logo.png) center/cover;box-shadow:0 0 0 5px var(--bg),0 0 26px rgba(245,184,61,.6)}
+.tabs .mid[aria-current=true] .orb{box-shadow:0 0 0 5px var(--bg),0 0 0 7px rgba(245,184,61,.7),0 0 34px rgba(245,184,61,.7)}
 body.hide .tabs{background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
 body.hide .tabs button:not(.mid){opacity:0;transform:translateY(26px)}
 body.hide .tabs .mid{pointer-events:auto}
-body.hide .hd{transform:translateY(-110%);opacity:0}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;transform:translate(-50%,-150%);opacity:0;padding:12px 18px;border-radius:99px;background:rgba(30,30,36,.92);border:1px solid rgba(63,214,143,.35);font-weight:600;transition:transform .35s,opacity .25s;max-width:calc(100vw - 32px)}
+/* login */
+.login{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.login .orbbig{width:112px;height:112px;margin-bottom:10px}
+.login h1{margin:0;font-size:2.2rem;font-weight:800;letter-spacing:-.04em}
+.login p{margin:0;color:var(--t2)}
+.login form{display:grid;gap:10px;width:min(330px,86vw);margin-top:14px}
+.err{color:var(--red);font-weight:600;min-height:1.3em;font-size:.9rem}
+/* misc */
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;transform:translate(-50%,-160%);opacity:0;padding:12px 18px;border-radius:99px;background:rgba(32,32,38,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-weight:600;font-size:.9rem;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .25s;max-width:calc(100vw - 32px);display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
 .toast.on{transform:translate(-50%,0);opacity:1}
-.skel{height:76px;border-radius:22px;margin-bottom:10px;background:linear-gradient(90deg,rgba(255,255,255,.04) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 75%) 0 0/200% 100%;animation:sh 1.3s linear infinite}
+.skel{border-radius:20px;margin-bottom:12px;background:linear-gradient(90deg,var(--el) 25%,var(--el2) 50%,var(--el) 75%) 0 0/200% 100%;animation:sh 1.3s linear infinite}
 @keyframes sh{to{background-position:-200% 0}}
-.scr{animation:fade .25s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}}
-button:active{transform:scale(.97)}
+.scr{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:.4;transform:translateY(8px)}}
+button:active{opacity:.75}
+/* pull to refresh */
+.ptr{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);width:34px;height:34px;border-radius:50%;background:url(/om/om-logo.png) center/cover;opacity:0;transform:translate(-50%,0);pointer-events:none;box-shadow:0 0 18px rgba(245,184,61,.5)}
+.ptr.ready{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(245,184,61,.8)}
+.ptr.busy{opacity:1;animation:spin 1s linear infinite;transition:transform .2s}
+/* bottom sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0);transition:background-color .28s;display:flex;align-items:flex-end;justify-content:center}
+.sheet.on{background:rgba(0,0,0,.55)}
+.sheetp{position:relative;width:100%;max-width:600px;max-height:86svh;overflow-y:auto;background:#17171d;border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.sheet.on .sheetp{transform:none}
+.grab{width:38px;height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 10px}
+.sheetx{position:absolute;top:8px;right:8px;background:var(--el2)}
+.shtop{display:flex;align-items:center;gap:12px;padding-right:44px;margin:6px 0 14px}
+.shtop .m{flex:1;display:grid}.shtop .t{font-weight:700;font-size:1.1rem}.shtop .s1{font-size:.84rem;color:var(--t3)}
+.shsub{font-weight:650;font-size:1.02rem;margin-bottom:12px}
+.shline{background:var(--el2);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.shline .h{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--goldt)}
+.shline p{margin:4px 0 0;font-size:1rem;line-height:1.45}
+.shacts{display:grid;gap:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="login" id="login" hidden>
-  <img src="/om/om-logo.png" alt="">
+  <div class="orbbig" aria-hidden="true"></div>
   <h1>OM</h1>
-  <p>Sajan ka IT aur sandesh sahayak</p>
-  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button class="btn p" type="submit">Kholo</button><div class="err" id="lerr" role="alert"></div></form>
+  <p>Sajan ka sahayak: sandesh, IT, sab ek jagah</p>
+  <form id="lf"><input class="f" id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required><button class="btn p w" type="submit">Kholo</button><div class="err" id="lerr" role="alert"></div></form>
 </div>
 <div id="app" hidden>
-  <div class="wrap">
-    <header class="hd"><img src="/om/om-logo.png" alt=""><div class="t"><h1 id="greet">OM</h1><small id="live"></small></div><button class="ib" id="refresh" aria-label="Taaza karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></header>
-    <div id="strip"></div>
-    <main id="main"></main>
-  </div>
+  <header class="nav"><div class="st" id="st" aria-hidden="true"></div><button class="ib" id="refresh" aria-label="Taaza karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button></header>
+  <main class="wrap"><div id="strip"></div><section id="main"></section></main>
   <nav class="tabs" id="tabs" aria-label="OM">
-    <button data-tab="aaj"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 3 10.5V21h6.5v-6h5v6H21V10.5z"/></svg>Aaj</button>
-    <button data-tab="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg>Sandesh<i class="n" id="n-msg"></i></button>
+    <button data-tab="aaj"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2 3 10.6V20a1 1 0 0 0 1 1h5.5v-6h5v6H20a1 1 0 0 0 1-1v-9.4z"/></svg>Aaj</button>
+    <button data-tab="msg"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4.2A2 2 0 0 1 3 15V6a2 2 0 0 1 2-2z"/></svg>Sandesh<i class="n" id="n-msg"></i></button>
     <button data-tab="bolo" class="mid" aria-label="Bolo"><span class="orb"></span></button>
-    <button data-tab="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>IT<i class="n" id="n-it"></i></button>
-    <button data-tab="aur"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Aur<i class="n" id="n-aur"></i></button>
+    <button data-tab="it"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm-2 13h20v1.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5z"/></svg>IT<i class="n" id="n-it"></i></button>
+    <button data-tab="aur"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>Aur<i class="n" id="n-aur"></i></button>
   </nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ptr" id="ptr" aria-hidden="true"></div>
+<div class="sheet" id="sheet" hidden><div class="sheetp" id="sheetp" role="dialog" aria-modal="true" aria-label="Sandesh"><div class="grab"></div><button class="ib sheetx" id="sheetx" aria-label="Band karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="sheetb"></div></div></div>
 <script>
 {
 const $ = id => document.getElementById(id);
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const S = { snap: null, cmds: [], tab: "aaj", src: "all", q: "", loading: true, err: "" };
+const P = {
+  mail: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.8 7-4.8v-.3z"/>',
+  slack: '<path d="M9 3a2 2 0 0 0 0 4h2V5a2 2 0 0 0-2-2zm0 5H4a2 2 0 0 0 0 4h5a2 2 0 0 0 0-4zm12 2a2 2 0 0 0-4 0v2h2a2 2 0 0 0 2-2zm-5 0V5a2 2 0 0 0-4 0v5a2 2 0 0 0 4 0zm-1 11a2 2 0 0 0 0-4h-2v2a2 2 0 0 0 2 2zm0-5h5a2 2 0 0 0 0-4h-5a2 2 0 0 0 0 4zM3 14a2 2 0 0 0 4 0v-2H5a2 2 0 0 0-2 2zm5 0v5a2 2 0 0 0 4 0v-5a2 2 0 0 0-4 0z"/>',
+  wa: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.6 12.6c-.2.6-1.1 1.1-1.6 1.2-.4 0-.9.1-2.9-.7-2.4-1-4-3.5-4.1-3.6-.1-.2-1-1.3-1-2.5s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/>',
+  laptop: '<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm-2 13h20v1.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5z"/>',
+  exit: '<path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM9.6 7.4 11 8.8 8.8 11H16v2H8.8l2.2 2.2-1.4 1.4L5 12z"/>',
+  bill: '<path d="M6 2h12a1 1 0 0 1 1 1v19l-3-2-2 2-2-2-2 2-2-2-3 2V3a1 1 0 0 1 1-1zm3 5v2h6V7zm0 4v2h6v-2z"/>',
+  ticket: '<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5zm6 0v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2z"/>',
+  star: '<path d="m12 2.8 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.1 6.4 20l1.1-6.2L3 9.4l6.2-.9z"/>',
+  play: '<path d="M8 5.1v13.8a1 1 0 0 0 1.5.9l10.9-6.9a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.1z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  cal: '<path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v10H5z"/>',
+  hand: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v5.6l3.7 2.2-1 1.7L11 13.7V7z"/>',
+  shield: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm-1.2 14.2-3.7-3.7 1.4-1.4 2.3 2.3 4.9-4.9 1.4 1.4z"/>',
+  doc: '<path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5zM8 13v2h8v-2zm0 4v2h5v-2z"/>',
+  warn: '<path d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/>',
+  inbox: '<path d="M4 4h16l2 9v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6zm1.6 2-1.5 7H9a3 3 0 0 0 6 0h4.9l-1.5-7z"/>',
+  search: '<path d="M10.5 3a7.5 7.5 0 0 1 6 12l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/>',
+  logout: '<path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5zm6.6 4.4L15.2 8.8 17.4 11H9v2h8.4l-2.2 2.2 1.4 1.4L21.2 12z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+};
+const svg = (k, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "currentColor"); s.setAttribute("aria-hidden", "true"); if (cls) s.setAttribute("class", cls); s.innerHTML = P[k] || ""; return s; };
+const chev = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 8 14"); s.setAttribute("class", "chev"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'; return s; };
+const icon = (k, tone, text) => { const d = h("div", "ic k-" + tone); if (text != null) d.textContent = text; else d.append(svg(k)); return d; };
+
+const S = { snap: null, cmds: [], tab: "aaj", src: "all", q: "", mode: "ask", draft: { ask: "", hukum: "" }, open: {}, loading: true, err: "" };
 try { S.tab = localStorage.getItem("om-tab") || "aaj"; } catch {}
 const api = async (path, body) => {
   const r = await fetch("/api/omapp/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" } : { credentials: "same-origin" });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401) { showLogin(); throw new Error("login"); }
+  if (r.status === 401 && path !== "login") { showLogin(); throw new Error("login"); }
   if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
   return d;
 };
 let tt = 0;
-const toast = t => { const e = $("toast"); e.textContent = "✓ " + t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2200); };
+const toast = t => { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2300); };
 const ago = ms => { if (!ms) return ""; const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? "abhi" : m < 60 ? m + " min pehle" : m < 1440 ? Math.round(m / 60) + " ghante pehle" : Math.round(m / 1440) + " din pehle"; };
-const tm = ms => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-const rupee = n => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-const greet = () => { const x = new Date().getHours(); return (x < 12 ? "Suprabhat" : x < 17 ? "Namaste" : "Shubh sandhya") + ", Sajan"; };
+const tm = ms => new Date(ms).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).replace(" ", " ");
+const dayName = ms => { const d = new Date(ms), t = new Date(); const diff = Math.round((new Date(d.toDateString()) - new Date(t.toDateString())) / 864e5); return diff === 0 ? "Aaj" : diff === 1 ? "Kal" : diff === -1 ? "Kal gaya" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+const rupee = n => { n = Math.round(Number(n) || 0); return n >= 1e7 ? "₹" + (n / 1e7).toFixed(2).replace(/\.?0+$/, "") + " Cr" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1).replace(/\.0$/, "") + " L" : "₹" + n.toLocaleString("en-IN"); };
+const greet = () => { const x = new Date().getHours(); return x < 5 ? "Shubh ratri" : x < 12 ? "Suprabhat" : x < 17 ? "Namaste" : "Shubh sandhya"; };
+const today = () => { const d = new Date(); return ["Ravivar", "Somvar", "Mangalvar", "Budhvar", "Guruvar", "Shukravar", "Shanivar"][d.getDay()] + ", " + d.getDate() + " " + d.toLocaleDateString("en-IN", { month: "short" }); };
+const dshort = s => { const t = Date.parse(s); return isNaN(t) ? s : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
+const initials = n => String(n || "?").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+const STALE = 60 * 60000;
 
-function showLogin() { $("app").hidden = true; $("login").hidden = false; setTimeout(() => $("pw").focus(), 50); }
+function showLogin() { $("app").hidden = true; $("login").hidden = false; setTimeout(() => $("pw").focus(), 60); }
 $("lf").addEventListener("submit", async e => {
-  e.preventDefault(); $("lerr").textContent = "";
+  e.preventDefault(); $("lerr").textContent = ""; const b = e.target.querySelector("button"); b.disabled = true;
   try { await api("login", { password: $("pw").value }); $("pw").value = ""; $("login").hidden = true; $("app").hidden = false; load(); }
-  catch (x) { if (x.message !== "login") $("lerr").textContent = x.message; else $("lerr").textContent = "Password galat hai"; }
+  catch (x) { $("lerr").textContent = x.message === "login" ? "Password galat hai" : x.message; }
+  b.disabled = false;
 });
 
+// the last data is kept on the phone so OM opens instantly; logout or an ended login clears it
+const CACHE = "om-cache", forget = () => { try { localStorage.removeItem(CACHE); localStorage.removeItem("om-in"); } catch {} };
+let lastJson = "", pending = false;
+const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.id !== "pw"; };
 async function load(quiet) {
-  if (!quiet) { S.loading = !S.snap; draw(); }
-  try { const d = await api("data"); S.snap = d.snap; S.cmds = d.cmds || []; S.err = ""; $("login").hidden = true; $("app").hidden = false; }
-  catch (x) { if (x.message === "login") return; S.err = navigator.onLine ? "Server se data nahi aaya: " + x.message : "Internet nahi hai. Purana data dikh raha hai."; }
-  S.loading = false; draw();
+  if (!quiet && !S.snap) { S.loading = true; draw(); }
+  $("refresh").classList.add("spin");
+  try {
+    const d = await api("data"); const j = JSON.stringify(d);
+    S.snap = d.snap; S.cmds = d.cmds || []; S.err = ""; $("login").hidden = true; $("app").hidden = false;
+    try { localStorage.setItem(CACHE, j); localStorage.setItem("om-in", "1"); } catch {}
+    if (j === lastJson && !S.loading && quiet && !pending) { $("refresh").classList.remove("spin"); return; }
+    lastJson = j;
+  }
+  catch (x) { if (x.message === "login") { forget(); $("refresh").classList.remove("spin"); return; } S.err = navigator.onLine ? "Server se data nahi aaya (" + x.message + "). Neeche purana data hai." : "Internet nahi hai. Purana data dikh raha hai."; }
+  $("refresh").classList.remove("spin");
+  S.loading = false;
+  if (quiet && typing()) { pending = true; return; }   // never wipe what Sajan is typing
+  pending = false; draw(true);
 }
-$("refresh").onclick = () => { load(); toast("Taaza kar raha hoon"); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
+document.addEventListener("focusout", () => setTimeout(() => { if (pending && !typing()) { pending = false; draw(true); } }, 200));
+$("refresh").onclick = () => { load(true).then(() => toast(S.err ? "Taaza nahi hua" : "Sab taaza hai")); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").hidden) load(true); });
 setInterval(() => { if (!document.hidden && !$("app").hidden) load(true); }, 60000);
 
-// ---------- tabs ----------
+// ---------- navigation ----------
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest("[data-tab]"); if (!b) return;
   if (document.body.classList.contains("hide") && b.classList.contains("mid")) { document.body.classList.remove("hide"); return; }
   go(b.dataset.tab);
 });
-function go(t) { S.tab = t; try { localStorage.setItem("om-tab", t); } catch {} document.body.classList.remove("hide"); scrollTo(0, 0); draw(); }
-
-// hide bars while scrolling down; the orb stays
+function go(t, keep) { S.tab = t; try { localStorage.setItem("om-tab", t); } catch {} document.body.classList.remove("hide"); if (!keep) scrollTo(0, 0); draw(); }
 let lastY = 0, acc = 0;
 addEventListener("scroll", () => {
   const y = scrollY, d = y - lastY; lastY = y;
+  document.body.classList.toggle("scrolled", y > 44);
   if (y < 60 || innerHeight + y >= document.documentElement.scrollHeight - 6) { document.body.classList.remove("hide"); acc = 0; return; }
   acc = (d > 0) === (acc > 0) ? acc + d : d;
   if (acc > 24) document.body.classList.add("hide"); else if (acc < -16) document.body.classList.remove("hide");
 }, { passive: true });
 
-// ---------- data helpers ----------
+// ---------- data ----------
 const msgs = () => (S.snap && S.snap.msgs) || [];
 const IT = () => (S.snap && S.snap.it) || null;
 const openCmds = () => S.cmds.filter(c => ["waiting", "confirm"].includes(c.status));
 const proms = () => ((S.snap && S.snap.promises) || []).filter(p => !p.done);
-const SRC = { gmail: ["G", "c-red", "Gmail"], slack: ["S", "c-blue", "Slack"], wa: ["W", "c-green", "WhatsApp"] };
-const CAT = { urgent: ["Turant", "c-red"], reply: ["Jawab do", "c-gold"], fyi: ["Jaankari", "c-blue"], done: ["Ho gaya", "c-green"] };
+const SRC = { gmail: ["mail", "red", "Gmail"], slack: ["slack", "blue", "Slack"], wa: ["wa", "green", "WhatsApp"] };
+const CAT = { urgent: ["Turant", "red", "#ff5b4f"], reply: ["Jawab do", "amber", "#ffb340"], fyi: ["Jaankari", "blue", "#5aa9ff"], done: ["Ho gaya", "green", "#3ad68c"] };
+const TITLES = { aaj: "Aaj", msg: "Sandesh", bolo: "Bolo", it: "IT", aur: "Aur" };
 
-function draw() {
-  $("greet").textContent = greet();
-  const sa = S.snap && S.snap.at, live = $("live"); live.replaceChildren();
-  const dot = h("span", "dot" + (S.err ? " bad" : sa && Date.now() - sa > 60 * 60000 ? " old" : ""));
-  live.append(dot, document.createTextNode(sa ? "Laptop se update " + ago(sa) : "Data ka intezaar"));
+function head(box, title, eyebrow, dotCls) {
+  const e = h("div", "eyebrow"); if (dotCls != null) e.append(h("span", "dot" + dotCls)); e.append(document.createTextNode(eyebrow)); box.append(e, h("h1", "lt", title));
+}
+const freshness = () => { const sa = S.snap && S.snap.at; return { cls: S.err ? " bad" : !sa || Date.now() - sa > STALE ? " old" : "", text: sa ? "Update " + ago(sa) : "Data ka intezaar" }; };
+function sh(box, title, right, onRight) { const d = h("div", "sh"); d.append(h("h2", "", title)); if (right) { const r = onRight ? h("button", "", right) : h("span", "", right); if (onRight) r.onclick = onRight; d.append(r); } box.append(d); return d; }
+function empty(box, k, title, text) { const d = h("div", "card empty"); const em = h("div", "em"); em.append(svg(k)); d.append(em, h("b", "", title)); if (text) d.append(h("div", "", text)); box.append(d); }
+function grouped(box, items, key, n, renderRow) {
+  const g = h("div", "group"), all = S.open[key], show = all ? items : items.slice(0, n);
+  show.forEach(x => { const r = renderRow(x); if (r) g.append(r); });
+  if (items.length > n) { const m = h("button", "more", all ? "Kam dikhao" : `Sab ${items.length} dekho`); m.onclick = () => { S.open[key] = !all; draw(true); }; g.append(m); }
+  box.append(g);
+}
+
+function draw(keepScroll) {
+  const y = scrollY;
+  $("st").textContent = TITLES[S.tab] || "OM";
   const st = $("strip"); st.replaceChildren();
-  if (S.err) st.append(h("div", "strip bad", S.err));
-  else if (sa && Date.now() - sa > 60 * 60000) st.append(h("div", "strip warn", "Laptop se naya data " + ago(sa) + " aaya tha. Laptop band ho to data purana rahega."));
+  const sa = S.snap && S.snap.at;
+  if (S.err) { const d = h("div", "strip bad"); d.append(svg("warn"), h("span", "", S.err)); st.append(d); }
+  else if (sa && Date.now() - sa > STALE) { const d = h("div", "strip warn"); d.append(svg("warn"), h("span", "", `Laptop se aakhri data ${ago(sa)} aaya. Laptop band ho to naya data nahi aata.`)); st.append(d); }
   const ms = msgs().filter(m => m.cat === "urgent" || m.cat === "reply").length;
   $("n-msg").textContent = ms || ""; $("n-it").textContent = openCmds().length || ""; $("n-aur").textContent = ((S.snap && S.snap.sec) || []).length || "";
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
-  const main = $("main"); main.replaceChildren(); const box = h("section", "scr"); main.append(box);
-  if (S.loading) { for (let i = 0; i < 5; i++) box.append(h("div", "skel")); return; }
-  ({ aaj, msg, bolo, it, aur })[S.tab in { aaj: 1, msg: 1, bolo: 1, it: 1, aur: 1 } ? S.tab : "aaj"](box);
+  const main = $("main"); main.replaceChildren(); const box = h("div", keepScroll ? "" : "scr"); main.append(box);
+  if (S.loading) { head(box, TITLES[S.tab], "Khul raha hai…"); [150, 120, 220, 120].forEach(x => { const s = h("div", "skel"); s.style.height = x + "px"; box.append(s); }); return; }
+  ({ aaj, msg, bolo, it, aur })[TITLES[S.tab] ? S.tab : "aaj"](box);
+  if (keepScroll) scrollTo(0, y);
 }
 
 function msgRow(m) {
-  const r = h("div", "row"), [l, c] = SRC[m.src] || ["•", "c-blue"];
-  r.append(h("div", "av " + c, l));
-  const t = h("div", "m"); t.append(h("b", "", m.who || ""));
-  if (m.subj) t.append(h("span", "s", m.subj));
-  if (m.line) t.append(h("span", "ai", m.line));
-  if (m.link && /^https:\/\//.test(m.link)) { const more = h("div", "more"), a = h("a", "", (SRC[m.src] || [, , "App"])[2] + " mein kholo →"); a.href = m.link; a.target = "_blank"; a.rel = "noopener"; more.append(a); t.append(more); }
+  const r = h("button", "row"), [k, tone] = SRC[m.src] || ["inbox", "grey"];
+  r.onclick = () => openMsg(m);
+  r.style.alignItems = "flex-start"; r.append(icon(k, tone));
+  const t = h("div", "m"); t.append(h("div", "t", m.who || ""));
+  if (m.line) t.append(h("div", "s", m.line));
+  if (m.subj) t.append(h("div", "s1", m.subj));
   r.append(t);
-  const rt = h("div", "r"); if (m.cat && CAT[m.cat]) { const g = h("span", "tag " + CAT[m.cat][1], CAT[m.cat][0]); rt.append(g, h("br")); } rt.append(document.createTextNode(m.at ? tm(m.at) : ""));
+  const rt = h("div", "r"); rt.append(document.createTextNode(m.at ? (dayName(m.at) === "Aaj" ? tm(m.at) : dayName(m.at)) : "")); rt.append(chev());
   r.append(rt); return r;
 }
 
 // ---------- Aaj ----------
 function aaj(box) {
+  const f0 = freshness(); head(box, greet() + ", Sajan", today() + " · " + f0.text, f0.cls);
   const s = S.snap;
-  if (!s) { box.append(h("p", "empty", "Abhi koi data nahi. Laptop par 'om-sahayak' task chalne ke baad yahan sab dikhega.")); return; }
-  const f = s.first || msgs().find(m => m.cat === "urgent") || msgs().find(m => m.cat === "reply");
+  if (!s) {
+    const c = h("div", "card empty"); const em = h("div", "em"); em.append(svg("hand")); c.append(em, h("b", "", "Pehla data aane wala hai"));
+    const o = h("div", "onb"); [["Laptop chalu rakho", "OM ka laptop task har kuch der mein chalta hai."], ["Wo Gmail, Slack aur IT data padhega", "aur yahan bhej dega."], ["Phir yahan sab dikhega", "Ye page har minute khud taaza hota hai."]].forEach(([a, b], i) => { const st = h("div", "stp"); const tx = h("div"); tx.append(h("b", "", a), h("div", "", b)); st.append(h("div", "n", String(i + 1)), tx); o.append(st); });
+    c.append(o); box.append(c); return;
+  }
+  const all = msgs(), cnt = k => all.filter(m => (m.cat || "fyi") === k).length;
+  const u = cnt("urgent"), rp = cnt("reply"), mt = (s.meetings || []).filter(x => x.at > Date.now() - 30 * 60000).sort((a, b) => a.at - b.at);
+  const parts = [];
+  if (u) parts.push([u, u === 1 ? " kaam turant" : " kaam turant"]);
+  if (rp) parts.push([rp, " ka jawab dena hai"]);
+  if (mt.length) parts.push([mt.length, mt.length === 1 ? " meeting" : " meetings"]);
+  const lead = h("p", "lead");
+  if (parts.length) parts.forEach(([n, t], i) => { if (i) lead.append(document.createTextNode(" · ")); lead.append(h("b", "", String(n)), document.createTextNode(t)); });
+  else lead.textContent = "Sab shaant hai. Koi zaroori kaam baaki nahi.";
+  box.append(lead);
+  // the one thing
+  const f = s.first || all.find(m => m.cat === "urgent") || all.find(m => m.cat === "reply");
   if (f) {
-    const b = h("button", "first"); b.append(h("small", "", "Sabse pehle ye"));
-    const d = h("div"); d.append(h("b", "", f.who || ""), h("span", "", f.line || f.what || f.subj || "")); b.append(d, h("em", "", "Dekho"));
-    b.onclick = () => { S.src = "all"; go("msg"); }; box.append(b);
+    const b = h("button", "first"); const lab = h("div", "lab"); lab.append(svg("star"), document.createTextNode("Sabse pehle ye")); b.append(lab);
+    const who = h("div", "who"); const [k, tone] = SRC[f.src] || ["inbox", "gold"]; who.append(icon(k, tone), h("b", "", f.who || "")); b.append(who);
+    b.append(h("p", "", f.what || f.line || f.subj || ""));
+    const g = h("div", "go", "Dekho"); g.append(chev()); b.append(g);
+    b.onclick = () => openMsg(all.find(m => m.who === f.who && (!f.src || m.src === f.src)) || { who: f.who, src: f.src, line: f.what || f.line, subj: f.subj, link: f.link }); box.append(b);
   }
-  const all = msgs(), cnt = k => all.filter(m => m.cat === k).length, tot = Math.max(1, all.length);
-  const R = [["#ff5a4e", 50, cnt("urgent"), "Turant"], ["#f2b434", 36, cnt("reply"), "Jawab do"], ["#3fd68f", 22, cnt("done"), "Ho gaye"]];
-  const dc = h("div", "card dayc"), day = h("div", "day");
-  const rg = h("div", "rg");
-  rg.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">${R.map(([c, r, n]) => { const L = 2 * Math.PI * r; return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="12"/>${n ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - Math.min(1, n / tot))).toFixed(1)}"/>` : ""}`; }).join("")}</svg>`;
-  const c = h("div"); c.append(h("b", "", String(cnt("urgent") + cnt("reply"))), h("span", "", "kaam baaki")); rg.append(c);
-  const lg = h("div", "lg");
-  R.forEach(([col, , n, l]) => { const b = h("button"); const i = h("i"); i.style.background = col; b.append(i, document.createTextNode(l), h("b", "", String(n))); b.onclick = () => go("msg"); lg.append(b); });
-  const pb = h("button"); const pi = h("i"); pi.style.background = "#62a8ff"; pb.append(pi, document.createTextNode("Vaade"), h("b", "", String(proms().length))); pb.onclick = () => go("it"); lg.append(pb);
-  day.append(rg, lg); dc.append(day); box.append(dc);
+  // waiting for a yes
+  const oc = openCmds();
+  if (oc.length) { const g = h("div", "group"); const r = h("button", "row"); r.append(icon("bolt", "gold")); const m = h("div", "m"); m.append(h("div", "t", `${oc.length} kaam aapki haan ka intezaar kar rahe`), h("div", "s1", oc[0].text || "")); r.append(m, chev()); r.onclick = () => go("it"); g.append(r); g.style.marginBottom = "12px"; box.append(g); }
+  // inbox health
+  if (all.length) {
+    const c = h("div", "card"); const ct = h("div", "ctitle"); ct.append(h("b", "", "Inbox ka haal"), h("span", "", all.length + " sandesh"));
+    const bar = h("div", "bar"); ["urgent", "reply", "fyi", "done"].forEach(k => { const n = cnt(k); if (!n) return; const i = h("i"); i.style.flexGrow = n; i.style.background = CAT[k][2]; bar.append(i); });
+    const lg = h("div", "legend");
+    ["urgent", "reply", "fyi", "done"].forEach(k => { const b = h("button", "lg"); const sp = h("span"); const dot = h("i"); dot.style.background = CAT[k][2]; sp.append(dot, document.createTextNode(CAT[k][0])); b.append(sp, h("b", "", String(cnt(k)))); b.onclick = () => { S.src = "all"; go("msg"); }; lg.append(b); });
+    c.append(ct, bar, lg); box.append(c);
+  }
+  // brief
   if (s.brief) {
-    const b = h("div", "card brief"), hd = h("div", "h", "OM kehta hai"), pl = h("button", "play", "▶ Suno");
-    pl.onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.brief); u.lang = "hi-IN"; speechSynthesis.speak(u); } catch {} };
-    hd.append(pl); b.append(hd, h("p", "", s.brief)); box.append(b);
+    sh(box, "OM kehta hai");
+    const c = h("div", "card brief"), pl = h("button", "play"); pl.setAttribute("aria-label", "Suno"); pl.append(svg("play"));
+    let on = false;
+    pl.onclick = () => { try { if (on) { speechSynthesis.cancel(); return; } speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.brief); u.lang = "hi-IN"; u.rate = .98; u.onend = u.onerror = () => { on = false; pl.replaceChildren(svg("play")); }; on = true; pl.replaceChildren(svg("stop")); speechSynthesis.speak(u); } catch {} };
+    const tx = h("div"); tx.append(h("div", "h", s.at ? "Brief · " + ago(s.at) : "Brief"), h("p", "", s.brief)); c.append(pl, tx); box.append(c);
   }
+  // IT at a glance
   const x = IT();
-  box.append(h("div", "lbl", "Ek nazar mein"));
-  const wg = h("div", "wg");
-  const W = (k, v, sub, tab) => { const w = h("button", "w"); w.append(h("div", "k", k), h("div", "v", String(v)), h("div", "s", sub)); w.onclick = () => go(tab); wg.append(w); };
-  if (x && x.n) { W("Laptop", x.n.lapAssigned + " / " + x.n.lapTotal, x.n.lapFree + " free store mein", "it"); W("Exit baaki", x.n.exits, x.n.exitAssets + " saman wapas lena", "it"); W("Bill khule", rupee(x.n.billAmt), x.n.bills + " bill", "it"); }
-  if (x && x.tk) W("Tickets", x.tk.open, x.tk.late ? x.tk.late + " SLA se late" : "sab time par", "it");
-  const mt = (s.meetings || [])[0];
-  if (mt) { const w = h("div", "w full"); w.append(h("div", "tm", tm(mt.at))); const d = h("div"); d.append(h("b", "", mt.title || ""), h("div", "s", "Agli meeting · " + new Date(mt.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" }))); w.append(d); wg.append(w); }
-  box.append(wg);
-  const due = proms().filter(p => p.due && Date.parse(p.due) <= Date.now() + 864e5).slice(0, 4);
-  if (due.length) { box.append(h("div", "lbl", "Vaade aaj")); const l = h("div", "list"); due.forEach(p => { const r = h("div", "row"); r.append(h("div", "av c-gold", p.mine ? "Me" : "→")); const m = h("div", "m"); m.append(h("b", "", p.who || ""), h("span", "s", p.what || "")); r.append(m, h("div", "r", p.due || "")); l.append(r); }); box.append(l); }
+  if (x && x.n) {
+    sh(box, "IT ek nazar", "Sab", () => go("it"));
+    const tl = h("div", "tiles");
+    const T = (k, tone, v, sub, label, pct, col) => { const t = h("button", "tile"); const top = h("div", "top"); top.append(icon(k, tone), chev()); t.append(top); const vv = h("div", "v"); vv.append(document.createTextNode(v)); if (sub) vv.append(h("small", "", " " + sub)); t.append(vv, h("div", "k", label)); if (pct != null) { const m = h("div", "meter"), i = h("i"); i.style.width = Math.max(2, Math.min(100, pct)) + "%"; i.style.background = col; m.append(i); t.append(m); } t.onclick = () => go("it"); tl.append(t); };
+    T("laptop", "blue", String(x.n.lapAssigned), "/ " + x.n.lapTotal, x.n.lapFree + " free store mein", x.n.lapTotal ? x.n.lapAssigned / x.n.lapTotal * 100 : null, "var(--blue)");
+    T("exit", x.n.exits ? "amber" : "green", String(x.n.exits), null, x.n.exitAssets ? x.n.exitAssets + " saman wapas lena" : "Exit baaki nahi");
+    T("bill", "red", rupee(x.n.billAmt), null, x.n.bills + " bill khule");
+    if (x.tk) T("ticket", x.tk.late ? "red" : "green", String(x.tk.open), null, x.tk.late ? x.tk.late + " SLA se late" : "Tickets, sab time par");
+    else { const pp = proms(), late = pp.filter(p => p.due && Date.parse(p.due) < Date.now() - 864e5).length; T("hand", late ? "red" : "gold", String(pp.length), null, late ? late + " vaade late" : "Vaade khule"); }
+    box.append(tl);
+  }
+  // ahead: meetings + promises due
+  const due = proms().filter(p => p.due && Date.parse(p.due) <= Date.now() + 864e5);
+  if (mt.length || due.length) {
+    sh(box, "Aage kya hai");
+    const items = [...mt.map(m => ({ at: m.at, t: m.title, s: "Meeting", k: "cal", tone: "blue" })), ...due.map(p => ({ at: Date.parse(p.due), t: p.what, s: (p.mine ? "Aapka vaada → " : "Vaada: ") + (p.who || ""), k: "hand", tone: "gold", day: true }))].sort((a, b) => a.at - b.at);
+    grouped(box, items, "ahead", 5, it => { const r = h("div", "row"); const w = h("div", "when"); const late = it.day && it.at < new Date(new Date().toDateString()).getTime(); if (late) { w.style.color = "var(--red)"; w.append(document.createTextNode("Late"), h("small", "", dayName(it.at))); } else w.append(document.createTextNode(it.day ? dayName(it.at) : tm(it.at))); if (!it.day) w.append(h("small", "", dayName(it.at))); r.append(w); const m = h("div", "m"); m.append(h("div", "t", it.t || ""), h("div", "s1", it.s)); r.append(m); return r; });
+  }
 }
 
 // ---------- Sandesh ----------
 function msg(box) {
-  box.append(h("div", "big", "Sandesh"));
-  const all = msgs(); box.append(h("p", "sub", all.length ? `AI ne ${all.length} sandesh padhe · ${S.snap && S.snap.at ? ago(S.snap.at) : ""}` : ""));
-  const ch = h("div", "chips");
+  const all = msgs(), f0 = freshness(); head(box, "Sandesh", all.length ? `${all.length} sandesh · AI ne padhe · ${f0.text}` : f0.text, f0.cls);
+  const seg = h("div", "seg"); seg.setAttribute("role", "group");
   [["all", "Sab"], ["gmail", "Gmail"], ["slack", "Slack"], ["wa", "WhatsApp"]].forEach(([k, l]) => {
-    const b = h("button", "chip", l); b.setAttribute("aria-pressed", String(S.src === k));
-    const n = all.filter(m => (k === "all" || m.src === k) && (m.cat === "urgent" || m.cat === "reply")).length; if (n) b.append(h("em", "", String(n)));
-    b.onclick = () => { S.src = k; draw(); }; ch.append(b);
+    const n = all.filter(m => (k === "all" || m.src === k) && (m.cat === "urgent" || m.cat === "reply")).length;
+    if (k === "wa" && !all.some(m => m.src === "wa")) return;
+    const b = h("button", "", l); b.setAttribute("aria-pressed", String(S.src === k)); if (n) b.append(h("em", "", String(n)));
+    b.onclick = () => { S.src = k; draw(true); }; seg.append(b);
   });
-  box.append(ch);
+  box.append(seg);
   const list = all.filter(m => S.src === "all" || m.src === S.src);
-  if (!list.length) { box.append(h("p", "empty", all.length ? "Is jagah koi sandesh nahi." : "Abhi koi sandesh nahi aaya. Laptop task chalne ke baad dikhenge.")); return; }
-  [["urgent", "Turant"], ["reply", "Jawab do"], ["fyi", "Jaankari"], ["done", "Ho gaya"]].forEach(([k, l]) => {
-    const g = list.filter(m => (m.cat || "fyi") === k); if (!g.length) return;
-    box.append(h("div", "sec", `${l} · ${g.length}`)); const ls = h("div", "list"); g.forEach(m => ls.append(msgRow(m))); box.append(ls);
+  if (!list.length) { empty(box, "inbox", all.length ? "Yahan kuch nahi" : "Abhi koi sandesh nahi", all.length ? "Doosra filter chuno." : "Laptop task chalne ke baad Gmail aur Slack ke sandesh yahan aayenge."); return; }
+  ["urgent", "reply", "fyi", "done"].forEach(k => {
+    const g = list.filter(m => (m.cat || "fyi") === k).sort((a, b) => (b.at || 0) - (a.at || 0)); if (!g.length) return;
+    const d = sh(box, CAT[k][0]); const p = h("span", "pill k-" + CAT[k][1], String(g.length)); d.append(p); d.querySelector("h2").style.flex = "1"; d.style.alignItems = "center";
+    grouped(box, g, "m-" + k, k === "done" || k === "fyi" ? 4 : 8, msgRow);
   });
 }
 
 // ---------- Bolo ----------
 function bolo(box) {
+  head(box, "Bolo", "Laptop par Claude kaam karega");
   const ow = h("div", "orbw"); ow.append(h("div", "orbbig")); box.append(ow);
-  box.append(h("p", "sub", "Likho ya keyboard ka mic dabakar bolo. Laptop par Claude jawab dhoondh kar yahin likhega (20 minute ke andar)."));
-  const f = h("form"); const ta = h("textarea"); ta.rows = 3; ta.placeholder = "Kuch bhi poochho… jaise: Shubham ke paas kaunse laptop hain?"; ta.setAttribute("aria-label", "Sawaal");
-  const send = h("button", "btn p", "Poochho"); send.type = "submit"; send.style.marginTop = "10px"; send.style.width = "100%";
+  const seg = h("div", "seg"); [["ask", "Poochho"], ["hukum", "Hukum do"]].forEach(([k, l]) => { const b = h("button", "", l); b.setAttribute("aria-pressed", String(S.mode === k)); b.onclick = () => { S.mode = k; draw(true); }; seg.append(b); }); box.append(seg);
+  const ask = S.mode === "ask";
+  const f = h("form"); const ta = h("textarea"); ta.rows = 3; ta.placeholder = ask ? "Jaise: Shubham ke paas kaunse laptop hain?" : "Jaise: Manas ke Excel issue ka helpdesk ticket bana do"; ta.setAttribute("aria-label", ask ? "Sawaal" : "Hukum"); ta.value = S.draft[S.mode] || ""; ta.oninput = () => { S.draft[S.mode] = ta.value; };
+  const send = h("button", "btn p w", ask ? "Poochho" : "Hukum jodo"); send.type = "submit"; send.style.marginTop = "10px";
   f.append(ta, send); box.append(f);
-  const qs = h("div", "qs");
-  ["Aaj sabse zaroori kya hai?", "Free laptop kitne hain?", "Kiska exit baaki hai?", "Kal ki meetings batao"].forEach(t => { const b = h("button", "chip", t); b.type = "button"; b.onclick = () => { ta.value = t; ta.focus(); }; qs.append(b); });
+  box.append(h("p", "note", ask ? "Keyboard ka mic dabakar bol bhi sakte ho. Jawab 20 minute ke andar yahin aayega." : "OM draft bana sakta hai, helpdesk ticket, jaankari, report. Kabhi nahi: bhejna, delete, password, payment. Jodne ke baad 'Haan' dabana hoga."));
+  const qs = h("div", "chips");
+  (ask ? ["Aaj sabse zaroori kya hai?", "Free laptop kitne hain?", "Kiska exit baaki hai?", "Kal ki meetings batao"] : ["Rohit ko PO ka reply draft karo", "Floor 2 WiFi ka ticket bana do", "Is hafte ki IT report banao"]).forEach(t => { const b = h("button", "chip", t); b.type = "button"; b.onclick = () => { ta.value = t; S.draft[S.mode] = t; ta.focus(); }; qs.append(b); });
   box.append(qs);
   f.addEventListener("submit", async e => {
-    e.preventDefault(); const t = ta.value.trim(); if (!t) return; send.disabled = true;
-    try { await api("cmd", { text: t, kind: "ask" }); ta.value = ""; toast("Sawaal laptop ko bhej diya"); await load(true); }
+    e.preventDefault(); const t = ta.value.trim(); if (!t) { ta.focus(); return; } send.disabled = true;
+    try { await api("cmd", { text: t, kind: ask ? "ask" : "hukum" }); ta.value = ""; S.draft[ask ? "ask" : "hukum"] = ""; toast(ask ? "Sawaal laptop ko bhej diya" : "Hukum jud gaya, ab Haan dabao"); await load(true); }
     catch (x) { if (x.message !== "login") toast("Nahi gaya: " + x.message); }
     send.disabled = false;
   });
-  const asks = S.cmds.filter(c => c.kind === "ask").slice().reverse().slice(0, 10);
-  if (asks.length) { box.append(h("div", "lbl", "Aapke sawaal")); asks.forEach(c => box.append(cmdCard(c))); }
+  const mine = S.cmds.filter(c => (c.kind === "ask") === ask).slice().reverse();
+  if (mine.length) { sh(box, ask ? "Aapke sawaal" : "Aapke hukum"); mine.slice(0, 10).forEach(c => box.append(cmdCard(c))); }
 }
 
 // ---------- commands ----------
-const STL = { waiting: ["Aapki haan chahiye", "c-gold"], approved: ["Laptop ki line mein", "c-blue"], running: ["Chal raha hai", "c-blue"], done: ["Ho gaya", "c-green"], failed: ["Nahi hua", "c-red"], rejected: ["Mana", "c-red"], confirm: ["Pakka karo", "c-red"] };
+const STL = { waiting: ["Haan chahiye", "gold"], approved: ["Laptop ki line mein", "blue"], running: ["Chal raha hai", "blue"], done: ["Ho gaya", "green"], failed: ["Nahi hua", "red"], rejected: ["Mana", "grey"], confirm: ["Pakka karo", "red"] };
 const nrm = s => String(s || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 function cmdCard(c) {
   if (c.type === "exit" && c.status === "confirm") return exitCard(c);
-  const b = h("div", "cmd"), [l, cl] = STL[c.status] || [c.status, "c-blue"];
-  const top = h("div"); top.append(h("span", "tag " + cl, l), document.createTextNode(ago(c.at))); b.append(top, h("div", "q", c.text || ""));
+  const b = h("div", "cmd"), [l, tone] = STL[c.status] || [c.status, "grey"];
+  const top = h("div", "hd"); top.append(h("span", "pill k-" + tone, l), h("span", "", ago(c.at))); b.append(top, h("div", "q", c.text || ""));
   if (c.result) b.append(h("div", "res", c.result));
   if (c.status === "waiting") {
     const a = h("div", "acts"), y = h("button", "btn p", "Haan, karo"), n = h("button", "btn", "Nahi");
     y.onclick = async () => { y.disabled = true; try { await api("cmd/" + encodeURIComponent(c.id), { action: "approve" }); toast("Laptop ko bhej diya"); load(true); } catch (x) { y.disabled = false; toast(x.message); } };
-    n.onclick = async () => { try { await api("cmd/" + encodeURIComponent(c.id), { action: "reject" }); load(true); } catch (x) { toast(x.message); } };
+    n.onclick = async () => { try { await api("cmd/" + encodeURIComponent(c.id), { action: "reject" }); toast("Mana kar diya"); load(true); } catch (x) { toast(x.message); } };
     a.append(y, n); b.append(a);
   }
   return b;
 }
 function exitCard(c) {
   const b = h("div", "cmd danger");
-  b.append(h("span", "tag c-red", "Account band karna · pakka karo"), h("div", "q", `${c.name} · ${c.email}`), h("div", "res", "Jo chuna hai wahi band hoga (Gmail suspend, Slack deactivate). Delete kuch nahi hoga, baad mein wapas chalu ho sakta hai."));
+  const top = h("div", "hd"); top.append(h("span", "pill k-red", "Account band karna"), h("span", "", ago(c.at))); b.append(top);
+  b.append(h("div", "q", c.name || ""), h("div", "s1", c.email || ""));
+  b.append(h("div", "res", "Jo chuna hai wahi band hoga (Gmail suspend, Slack deactivate). Delete kuch nahi hoga, baad mein wapas chalu ho sakta hai."));
   const st = new Set(c.steps || ["gmail", "slack"]), pick = h("div", "acts");
-  [["gmail", "Gmail"], ["slack", "Slack"]].forEach(([k, l]) => { const lb = h("label", "chk"), cb = h("input"); cb.type = "checkbox"; cb.checked = st.has(k); cb.onchange = () => { cb.checked ? st.add(k) : st.delete(k); upd(); }; lb.append(cb, document.createTextNode(l)); pick.append(lb); });
-  const inp = h("input"); inp.placeholder = "Poora naam likho: " + c.name; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Poora naam");
+  const inp = h("input", "f"); inp.placeholder = "Pakka karne ke liye likho: " + c.name; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "words"); inp.setAttribute("aria-label", "Poora naam");
   const a = h("div", "acts"), y = h("button", "btn r", "Haan, band karo"), n = h("button", "btn", "Nahi");
-  const upd = () => { y.disabled = !(nrm(inp.value) === nrm(c.name) && st.size); }; inp.oninput = upd; upd();
+  const upd = () => { y.disabled = !(nrm(inp.value) === nrm(c.name) && st.size); };
+  [["gmail", "Gmail"], ["slack", "Slack"]].forEach(([k, l]) => { const lb = h("label", "chk"), cb = h("input"); cb.type = "checkbox"; cb.checked = st.has(k); cb.onchange = () => { cb.checked ? st.add(k) : st.delete(k); upd(); }; lb.append(cb, document.createTextNode(l)); pick.append(lb); });
+  inp.oninput = upd; upd();
   y.onclick = async () => { if (y.disabled) return; y.disabled = true; try { await api("cmd/" + encodeURIComponent(c.id), { action: "approve", confirmName: inp.value.trim(), steps: [...st] }); toast("Pakka ho gaya, laptop karega"); load(true); } catch (x) { y.disabled = false; toast(x.message); } };
   n.onclick = async () => { try { await api("cmd/" + encodeURIComponent(c.id), { action: "reject" }); load(true); } catch (x) { toast(x.message); } };
-  a.append(y, n); b.append(pick, inp, a, h("div", "note", "Laptop task 20 minute ke andar karega. Admin account kabhi band nahi hote."));
+  a.append(y, n); b.append(pick, inp, a, h("div", "note", "Laptop 20 minute ke andar karega. Admin account kabhi band nahi hote."));
   return b;
 }
 
 // ---------- IT ----------
 function it(box) {
   const x = IT();
-  box.append(h("div", "big", "IT Command"), h("p", "sub", x && x.at ? "IT data: " + ago(x.at) : "IT data abhi nahi aaya"));
+  head(box, "IT", x && x.at ? "IT data " + ago(x.at) : "IT data abhi nahi aaya", x && x.at && Date.now() - x.at > 6 * 3600e3 ? " old" : x ? "" : " old");
   const oc = openCmds();
-  if (oc.length) { box.append(h("div", "lbl", "Aapki haan chahiye")); oc.forEach(c => box.append(cmdCard(c))); }
-  if (x && x.n) { const n = h("div", "nums"); [[x.n.lapAssigned, "Laptop diye"], [x.n.lapFree, "Free laptop"], [x.n.exits, "Exit baaki"], [rupee(x.n.billAmt), x.n.bills + " bill khule"]].forEach(([v, l]) => { const d = h("div"); d.append(h("b", "", String(v)), h("span", "", l)); n.append(d); }); box.append(n); }
-  // hukum
-  box.append(h("div", "lbl", "Hukum"));
-  const f = h("form"), ta = h("textarea"); ta.rows = 2; ta.placeholder = "jaise: Manas ke Excel issue ka helpdesk ticket bana do"; ta.setAttribute("aria-label", "Hukum");
-  const add = h("button", "btn p", "Jodo"); add.type = "submit"; add.style.marginTop = "8px"; f.append(ta, add); box.append(f);
-  box.append(h("p", "note", "Kar sakta hai: mail/Slack draft, helpdesk ticket, jaankari, report. Kabhi nahi: bhejna, delete, password, payment. Har kaam se pehle aapki haan."));
-  f.addEventListener("submit", async e => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; add.disabled = true; try { await api("cmd", { text: t, kind: "hukum" }); ta.value = ""; toast("Hukum jud gaya, ab Haan dabao"); await load(true); } catch (er) { if (er.message !== "login") toast(er.message); } add.disabled = false; });
-  const done = S.cmds.filter(c => c.kind !== "ask" && !["waiting", "confirm"].includes(c.status)).slice().reverse().slice(0, 6);
-  done.forEach(c => box.append(cmdCard(c)));
-  if (!x) return;
-  if (x.tk) {
-    box.append(h("div", "lbl", "Helpdesk tickets")); const tl = h("div", "list");
-    (x.tk.list || []).slice(0, 12).forEach(t => { const r = h("div", "row"); r.append(h("div", "av " + (t.late ? "c-red" : "c-blue"), t.late ? "!" : "T")); const m = h("div", "m"); m.append(h("b", "", `${t.n || ""}${t.dp ? " · " + t.dp : ""}`), h("span", "s", [t.cat, t.st, t.fl && "Floor " + t.fl].filter(Boolean).join(" · ")), h("span", "s", t.s || "")); r.append(m, h("div", "r", t.id || "")); tl.append(r); });
-    if (!(x.tk.list || []).length) box.append(h("p", "empty", "Koi khula ticket nahi")); else box.append(tl);
-  }
-  // people search
-  box.append(h("div", "lbl", "Pehchaan"));
-  const pi = h("input"); pi.placeholder = "Kisi ka naam likho: shubham, rohan, finance"; pi.value = S.q; pi.setAttribute("aria-label", "Naam"); box.append(pi);
-  const pr = h("div"); pr.style.marginTop = "10px"; box.append(pr);
+  if (oc.length) { sh(box, "Aapki haan chahiye", String(oc.length)); oc.forEach(c => box.append(cmdCard(c))); }
+  if (!x) { empty(box, "laptop", "IT data abhi nahi aaya", "Laptop task IT Hub se data laakar yahan rakhega."); return; }
+  // search people
+  const sr = h("label", "search"); sr.append(svg("search")); const pi = h("input"); pi.type = "search"; pi.placeholder = "Naam, email ya team dhoondo"; pi.value = S.q; pi.setAttribute("aria-label", "Kisi ko dhoondo"); sr.append(pi); box.append(sr);
+  const pr = h("div"); box.append(pr);
   const drawP = () => {
     pr.replaceChildren(); const q = S.q.toLowerCase().trim(); if (q.length < 2) return;
-    const ps = (x.people || []).filter(p => (p.n || "").toLowerCase().includes(q) || (p.e || "").includes(q) || (p.dp || "").toLowerCase().includes(q)).slice(0, 8);
-    if (!ps.length) { pr.append(h("p", "empty", "Koi nahi mila")); return; }
-    const l = h("div", "list"); ps.forEach(p => {
-      const r = h("div", "row"); r.append(h("div", "av c-gold", (p.n || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()));
-      const m = h("div", "m"); m.append(h("b", "", p.n || ""), h("span", "s", [p.ds, p.dp, p.loc].filter(Boolean).join(" · ")), h("span", "s", p.e || ""));
-      (p.a || []).forEach(i => { const a = (x.assets || [])[i]; if (a) m.append(h("span", "ai", `${a.m || a.t || ""}${a.sn ? " · " + a.sn : ""}${a.w ? " · warranty " + a.w : ""}`)); });
-      if (p.x) m.append(h("span", "s", "Exit: " + p.x));
-      r.append(m); l.append(r);
-    }); pr.append(l);
+    const ps = (x.people || []).filter(p => (p.n || "").toLowerCase().includes(q) || (p.e || "").toLowerCase().includes(q) || (p.dp || "").toLowerCase().includes(q)).slice(0, 8);
+    if (!ps.length) { empty(pr, "search", "Koi nahi mila", "Spelling badal kar dekho."); return; }
+    const g = h("div", "group"); ps.forEach(p => {
+      const r = h("div", "row"); r.style.alignItems = "flex-start"; r.append(icon(null, p.x ? "amber" : "gold", initials(p.n)));
+      const m = h("div", "m"); m.append(h("div", "t", p.n || ""), h("div", "s1", [p.ds, p.dp, p.loc].filter(Boolean).join(" · ")), h("div", "s1", p.e || ""));
+      (p.a || []).forEach(i => { const a = (x.assets || [])[i]; if (a) { const l = h("div", "s"); l.style.color = "var(--goldt)"; l.textContent = `${a.m || a.t || ""}${a.sn ? " · " + a.sn : ""}${a.w ? " · warranty " + a.w : ""}`; m.append(l); } });
+      if (p.x) { const l = h("div", "s"); l.style.color = "var(--amber)"; l.textContent = "Exit: " + p.x; m.append(l); }
+      r.append(m); g.append(r);
+    }); g.style.marginBottom = "14px"; pr.append(g);
   };
   pi.oninput = () => { S.q = pi.value; drawP(); }; drawP();
+  // tiles
+  if (x.n) {
+    const tl = h("div", "tiles"); tl.style.marginTop = "4px";
+    const T = (k, tone, v, sub, label, pct, col) => { const t = h("div", "tile"); const top = h("div", "top"); top.append(icon(k, tone)); t.append(top); const vv = h("div", "v"); vv.append(document.createTextNode(v)); if (sub) vv.append(h("small", "", " " + sub)); t.append(vv, h("div", "k", label)); if (pct != null) { const m = h("div", "meter"), i = h("i"); i.style.width = Math.max(2, Math.min(100, pct)) + "%"; i.style.background = col; m.append(i); t.append(m); } tl.append(t); };
+    T("laptop", "blue", String(x.n.lapAssigned), "/ " + x.n.lapTotal, "Laptop diye hue", x.n.lapTotal ? x.n.lapAssigned / x.n.lapTotal * 100 : null, "var(--blue)");
+    T("laptop", "green", String(x.n.lapFree), null, "Free, store mein");
+    T("exit", x.n.exits ? "amber" : "green", String(x.n.exits), null, x.n.exitAssets + " saman wapas lena");
+    T("bill", "red", rupee(x.n.billAmt), null, x.n.bills + " bill khule");
+    box.append(tl);
+  }
+  // tickets
+  if (x.tk) {
+    const L = (x.tk.list || []).slice().sort((a, b) => (b.late ? 1 : 0) - (a.late ? 1 : 0));
+    sh(box, "Helpdesk tickets", `${x.tk.open} khule${x.tk.late ? " · " + x.tk.late + " late" : ""}`);
+    if (!L.length) empty(box, "ticket", "Koi khula ticket nahi");
+    else grouped(box, L, "tk", 5, t => { const r = h("div", "row"); r.append(icon("ticket", t.late ? "red" : t.pr === "High" || t.pr === "Critical" ? "amber" : "blue")); const m = h("div", "m"); m.append(h("div", "t", t.s || t.cat || ""), h("div", "s1", [t.n, t.dp, t.fl && "Floor " + t.fl].filter(Boolean).join(" · "))); const rt = h("div", "r"); if (t.late) rt.append(h("span", "pill k-red", "Late")); rt.append(document.createTextNode(t.id || "")); r.append(m, rt); return r; });
+  }
   // exits
-  const ex = (x.exits || []).filter(e => (e.a || []).length);
-  box.append(h("div", "lbl", "Exit: saman wapas lena"));
-  if (!ex.length) box.append(h("p", "empty", "Sab saman wapas aa gaya"));
-  else { const l = h("div", "list"); ex.slice(0, 12).forEach(e => { const r = h("div", "row"); r.append(h("div", "av " + (e.d > 14 ? "c-red" : "c-gold"), (e.n || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase())); const m = h("div", "m"); m.append(h("b", "", e.n || ""), h("span", "s", (e.a || []).map(i => { const a = (x.assets || [])[i]; return a ? (a.m || a.t) : ""; }).filter(Boolean).join(", "))); r.append(m, h("div", "r", e.d != null ? e.d + " din" : "")); l.append(r); }); box.append(l); }
+  const ex = (x.exits || []).filter(e => (e.a || []).length).sort((a, b) => (b.d || 0) - (a.d || 0));
+  sh(box, "Exit: saman wapas lena", ex.length ? String(ex.length) : "");
+  if (!ex.length) empty(box, "exit", "Sab saman wapas aa gaya");
+  else grouped(box, ex, "ex", 5, e => { const r = h("div", "row"); r.append(icon(null, e.d > 14 ? "red" : "amber", initials(e.n))); const m = h("div", "m"); m.append(h("div", "t", e.n || ""), h("div", "s1", (e.a || []).map(i => { const a = (x.assets || [])[i]; return a ? (a.m || a.t) : ""; }).filter(Boolean).join(", "))); const rt = h("div", "r"); if (e.d != null) rt.append(h("b", "", e.d + " din")); r.append(m, rt); return r; });
   // kundli
-  if ((x.kundli || []).length) { box.append(h("div", "lbl", "Laptop kundli: jaldi badlo")); const l = h("div", "list"); x.kundli.slice(0, 10).forEach(k => { const a = (x.assets || [])[k.i]; if (!a) return; const r = h("div", "row"); r.append(h("div", "av " + (k.s >= 3 ? "c-red" : "c-gold"), String(k.s))); const m = h("div", "m"); m.append(h("b", "", `${a.h || ""} · ${a.m || ""}`), h("span", "s", (k.why || []).join(" · "))); r.append(m); l.append(r); }); box.append(l); }
+  if ((x.kundli || []).length) {
+    sh(box, "Jaldi badalne wale laptop", String(x.kundli.length));
+    grouped(box, x.kundli.filter(k => (x.assets || [])[k.i]), "kd", 4, k => { const a = x.assets[k.i]; const r = h("div", "row"); r.append(icon(null, k.s >= 3 ? "red" : "amber", String(k.s))); const m = h("div", "m"); m.append(h("div", "t", `${a.h || a.m || ""}`), h("div", "s1", [a.m, ...(k.why || [])].filter(Boolean).join(" · "))); r.append(m); return r; });
+  }
   // bills
-  if ((x.bills || []).length) { box.append(h("div", "lbl", "Bill khule")); const l = h("div", "list"); x.bills.slice(0, 12).forEach(b => { const old = b.dt && Date.now() - Date.parse(b.dt) > 7 * 864e5; const r = h("div", "row"); r.append(h("div", "av " + (old ? "c-red" : "c-blue"), "₹")); const m = h("div", "m"); m.append(h("b", "", b.v || b.s || ""), h("span", "s", [b.dt, b.s].filter(Boolean).join(" · "))); const rt = h("div", "r"); rt.append(h("b", "", rupee(b.amt))); r.append(m, rt); l.append(r); }); box.append(l); }
+  if ((x.bills || []).length) {
+    sh(box, "Bill khule", rupee(x.n && x.n.billAmt));
+    grouped(box, x.bills.slice().sort((a, b) => (b.amt || 0) - (a.amt || 0)), "bl", 5, b => { const old = b.dt && Date.now() - Date.parse(b.dt) > 7 * 864e5; const r = h("div", "row"); r.append(icon("bill", old ? "red" : "grey")); const m = h("div", "m"); m.append(h("div", "t", b.v || b.s || ""), h("div", "s1", [b.dt && dshort(b.dt), b.s].filter(Boolean).join(" · "))); const rt = h("div", "r"); rt.append(h("b", "", rupee(b.amt))); r.append(m, rt); return r; });
+  }
   // promises
-  const pp = proms(); box.append(h("div", "lbl", "Vaade"));
-  if (!pp.length) box.append(h("p", "empty", "Koi khula vaada nahi"));
-  else { const l = h("div", "list"); pp.slice(0, 12).forEach(p => { const r = h("div", "row"); r.append(h("div", "av c-gold", p.mine ? "Me" : "→")); const m = h("div", "m"); m.append(h("b", "", p.who || ""), h("span", "s", p.what || "")); r.append(m, h("div", "r", p.due || "")); l.append(r); }); box.append(l); }
+  const pp = proms();
+  sh(box, "Vaade", pp.length ? String(pp.length) : "");
+  if (!pp.length) empty(box, "hand", "Koi khula vaada nahi");
+  else grouped(box, pp.slice().sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9"))), "pp", 5, p => { const r = h("div", "row"); const late = p.due && Date.parse(p.due) < Date.now() - 864e5; r.append(icon("hand", late ? "red" : "gold")); const m = h("div", "m"); m.append(h("div", "t", p.what || ""), h("div", "s1", (p.mine ? "Aapka vaada → " : "") + (p.who || ""))); const rt = h("div", "r"); if (p.due) rt.append(h("b", "", dayName(Date.parse(p.due)))); r.append(m, rt); return r; });
 }
 
 // ---------- Aur ----------
 function aur(box) {
-  box.append(h("div", "big", "Aur"), h("p", "sub", "OM: aapke Gmail, Slack, WhatsApp aur Wiom IT ka ek sahayak."));
+  const f0 = freshness(); head(box, "Aur", f0.text, f0.cls);
   const sec = (S.snap && S.snap.sec) || [];
-  box.append(h("div", "lbl", "Suraksha"));
-  if (!sec.length) box.append(h("p", "empty", "Koi suraksha alert nahi"));
-  else { const l = h("div", "list"); sec.forEach(a => { const r = h("div", "row"); r.append(h("div", "av c-red", "!")); const m = h("div", "m"); m.append(h("b", "", a.subj || ""), h("span", "s", a.at ? ago(a.at) : "")); r.append(m); l.append(r); }); box.append(l); }
+  sh(box, "Suraksha", sec.length ? sec.length + " alert" : "");
+  if (!sec.length) empty(box, "shield", "Sab surakshit", "Pichhle 7 din mein koi suraksha alert nahi.");
+  else grouped(box, sec, "sec", 5, a => { const r = h("div", "row"); r.append(icon("shield", "red")); const m = h("div", "m"); m.append(h("div", "t", a.subj || ""), h("div", "s1", a.at ? ago(a.at) : "")); r.append(m); return r; });
   const rep = S.snap && S.snap.report;
-  box.append(h("div", "lbl", "Monday report"));
-  if (rep && rep.text) { const c = h("div", "card"); c.append(h("div", "report", rep.text)); const cp = h("button", "btn", "Copy karo"); cp.style.marginTop = "10px"; cp.onclick = async () => { try { await navigator.clipboard.writeText(rep.text); toast("Copy ho gaya"); } catch { toast("Copy nahi hua"); } }; c.append(cp); box.append(c); }
-  else box.append(h("p", "empty", "Har Monday subah laptop task report yahan rakhega"));
-  box.append(h("div", "lbl", "Bharosa"));
-  const t = h("div", "card");
-  ["OM sirf padhta hai. Khud se koi mail ya Slack nahi bhejta, sirf draft banata hai.", "Har hukum se pehle aapki haan. Account sirf band hota hai, delete kabhi nahi, aur poora naam likhne ke baad hi.", "Ye app password se khulta hai. Data Wiom ke helpdesk server par rehta hai.", "Data laptop se aata hai: laptop aur Claude app band ho to naya data nahi aayega."].forEach(s => t.append(h("p", "note", "✓ " + s)));
-  box.append(t);
-  const lo = h("button", "btn", "Logout"); lo.style.marginTop = "16px"; lo.style.width = "100%";
-  lo.onclick = async () => { try { await api("logout", {}); } catch {} S.snap = null; S.cmds = []; showLogin(); };
-  box.append(lo);
+  sh(box, "Monday IT report", rep && rep.at ? ago(rep.at) : "");
+  if (rep && rep.text) { const c = h("div", "card"); c.append(h("div", "report", rep.text)); const cp = h("button", "btn w", "Copy karo"); cp.style.marginTop = "12px"; cp.onclick = async () => { try { await navigator.clipboard.writeText(rep.text); toast("Report copy ho gayi"); } catch { toast("Copy nahi hua"); } }; c.append(cp); box.append(c); }
+  else empty(box, "doc", "Report Monday ko aayegi", "Har Monday subah laptop task management report yahan rakhega.");
+  sh(box, "Bharosa");
+  const g = h("div", "group");
+  [["shield", "green", "Sirf padhta hai", "Khud se mail ya Slack nahi bhejta, sirf draft banata hai."], ["bolt", "gold", "Har kaam aapki haan se", "Account sirf band hota hai, delete kabhi nahi, poora naam likhne ke baad."], ["laptop", "blue", "Data aapke laptop se", "Laptop band ho to naya data nahi aata. Data Wiom helpdesk server par rehta hai."]].forEach(([k, t, a, b]) => { const r = h("div", "row"); r.style.alignItems = "flex-start"; r.append(icon(k, t)); const m = h("div", "m"); m.append(h("div", "t", a)); const s = h("div", "s"); s.textContent = b; s.style.webkitLineClamp = "4"; m.append(s); r.append(m); g.append(r); });
+  box.append(g);
+  const lg = h("div", "group"); lg.style.marginTop = "26px"; const lo = h("button", "row"); lo.append(icon("logout", "red")); const lm = h("div", "m"); lm.append(h("div", "t", "Logout")); lm.querySelector(".t").style.color = "var(--red)"; lo.append(lm);
+  lo.onclick = async () => { try { await api("logout", {}); } catch {} forget(); lastJson = ""; S.snap = null; S.cmds = []; showLogin(); };
+  lg.append(lo); box.append(lg);
 }
 
-load();
+// ---------- pull down to refresh ----------
+{
+  const ptr = $("ptr"); let y0 = null, dy = 0;
+  addEventListener("touchstart", e => { y0 = scrollY <= 0 && !$("app").hidden && !document.body.classList.contains("sheet-on") ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  addEventListener("touchmove", e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); const p = Math.min(1, dy / 90); ptr.style.opacity = p; ptr.style.transform = `translate(-50%, ${Math.min(dy * .5, 56)}px) rotate(${dy * 2}deg)`; ptr.classList.toggle("ready", dy > 90); }, { passive: true });
+  addEventListener("touchend", () => { if (y0 == null) return; const go = dy > 90; y0 = null; ptr.classList.remove("ready");
+    if (go) { ptr.classList.add("busy"); ptr.style.transform = "translate(-50%, 40px)"; load(true).then(() => { toast(S.err ? "Taaza nahi hua" : "Sab taaza hai"); ptr.classList.remove("busy"); ptr.style.opacity = 0; ptr.style.transform = ""; }); }
+    else { ptr.style.opacity = 0; ptr.style.transform = ""; } });
+}
+
+// ---------- message sheet: everything about one message, and a one-tap reply draft ----------
+function openMsg(m) {
+  const sh = $("sheet"), body = $("sheetb"); body.replaceChildren();
+  const [k, tone, app] = SRC[m.src] || ["inbox", "grey", "App"];
+  const top = h("div", "shtop"); top.append(icon(k, tone)); const tw = h("div", "m"); tw.append(h("div", "t", m.who || ""), h("div", "s1", [app, m.at ? dayName(m.at) + " " + tm(m.at) : ""].filter(Boolean).join(" · "))); top.append(tw);
+  if (m.cat && CAT[m.cat]) top.append(h("span", "pill k-" + CAT[m.cat][1], CAT[m.cat][0]));
+  body.append(top);
+  if (m.subj) body.append(h("div", "shsub", m.subj));
+  if (m.line) { const c = h("div", "shline"); c.append(h("div", "h", "OM ki samajh"), h("p", "", m.line)); body.append(c); }
+  const acts = h("div", "shacts");
+  if (m.link && /^https:\/\//.test(m.link)) { const a = h("a", "btn w", app + " mein kholo"); a.href = m.link; a.target = "_blank"; a.rel = "noopener"; acts.append(a); }
+  if (m.src === "gmail" || m.src === "slack") {
+    const d = h("button", "btn p w", "Jawab ka draft banwao");
+    d.onclick = async () => {
+      d.disabled = true;
+      const text = `${app} par ${m.who || ""} ko jawab ka DRAFT banao (bhejna nahi)${m.subj ? ": \"" + m.subj + "\"" : ""}. Unhe chahiye: ${m.line || ""}${m.id ? " [ref " + m.id + "]" : ""}`;
+      try { const r = await api("cmd", { text, kind: "hukum" }); await api("cmd/" + encodeURIComponent(r.item.id), { action: "approve" }); closeSheet(); toast("Draft ban raha hai, " + app + " Drafts mein aayega"); load(true); }
+      catch (x) { d.disabled = false; if (x.message !== "login") toast("Nahi hua: " + x.message); }
+    };
+    acts.append(d);
+  }
+  body.append(acts);
+  if (m.src === "gmail" || m.src === "slack") body.append(h("p", "note", "Draft sirf banega, bhejega nahi. Aap " + app + " mein padh kar khud bhejoge."));
+  sh.hidden = false; document.body.classList.add("sheet-on");
+  requestAnimationFrame(() => sh.classList.add("on")); setTimeout(() => $("sheetx").focus(), 60);
+}
+function closeSheet() { const sh = $("sheet"); sh.classList.remove("on"); document.body.classList.remove("sheet-on"); setTimeout(() => { sh.hidden = true; }, 280); }
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+$("sheetx").onclick = closeSheet;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+{ let y0 = null; const p = $("sheetp");
+  p.addEventListener("touchstart", e => { y0 = p.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  p.addEventListener("touchmove", e => { if (y0 == null) return; const d = Math.max(0, e.touches[0].clientY - y0); p.style.transform = `translateY(${d}px)`; }, { passive: true });
+  p.addEventListener("touchend", e => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; y0 = null; p.style.transform = ""; if (d > 110) closeSheet(); }); }
+
+// ---------- start: open at once with the last data, then refresh ----------
+let cached = null;
+try { if (localStorage.getItem("om-in")) cached = JSON.parse(localStorage.getItem(CACHE) || "null"); } catch {}
+if (cached) { S.snap = cached.snap; S.cmds = cached.cmds || []; S.loading = false; lastJson = JSON.stringify(cached); $("app").hidden = false; draw(); load(true); }
+else load();
 }
 </script>
 </body>
