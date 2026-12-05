@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#08080b">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/om/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/om/om-logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/om/om-icon-180.png">
 <link rel="icon" href="/om/om-logo.png">
 <style>
 /* VOICE calm, sure: one person's command centre, spoken in Hinglish
@@ -117,7 +117,6 @@ button.row:active,a.row:active{background:var(--el2)}
 .tile .meter{height:4px;border-radius:99px;background:var(--el2);margin-top:8px;overflow:hidden}
 .tile .meter i{display:block;height:100%;border-radius:99px}
 /* timeline */
-.tl .row{align-items:flex-start}
 .when{width:58px;flex:none;font-weight:700;font-size:.9rem;padding-top:2px}
 .when small{display:block;color:var(--t3);font-size:.72rem;font-weight:600}
 /* segmented control */
@@ -208,7 +207,6 @@ button:active{opacity:.75}
 .shline .h{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--goldt)}
 .shline p{margin:4px 0 0;font-size:1rem;line-height:1.45}
 .shacts{display:grid;gap:10px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -240,7 +238,6 @@ const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) 
 const P = {
   mail: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.8 7-4.8v-.3z"/>',
   slack: '<path d="M9 3a2 2 0 0 0 0 4h2V5a2 2 0 0 0-2-2zm0 5H4a2 2 0 0 0 0 4h5a2 2 0 0 0 0-4zm12 2a2 2 0 0 0-4 0v2h2a2 2 0 0 0 2-2zm-5 0V5a2 2 0 0 0-4 0v5a2 2 0 0 0 4 0zm-1 11a2 2 0 0 0 0-4h-2v2a2 2 0 0 0 2 2zm0-5h5a2 2 0 0 0 0-4h-5a2 2 0 0 0 0 4zM3 14a2 2 0 0 0 4 0v-2H5a2 2 0 0 0-2 2zm5 0v5a2 2 0 0 0 4 0v-5a2 2 0 0 0-4 0z"/>',
-  wa: '<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.6 12.6c-.2.6-1.1 1.1-1.6 1.2-.4 0-.9.1-2.9-.7-2.4-1-4-3.5-4.1-3.6-.1-.2-1-1.3-1-2.5s.6-1.8.9-2.1c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/>',
   laptop: '<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm-2 13h20v1.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19.5z"/>',
   exit: '<path d="M10 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-8v-2h8V5h-8zM9.6 7.4 11 8.8 8.8 11H16v2H8.8l2.2 2.2-1.4 1.4L5 12z"/>',
   bill: '<path d="M6 2h12a1 1 0 0 1 1 1v19l-3-2-2 2-2-2-2 2-2-2-3 2V3a1 1 0 0 1 1-1zm3 5v2h6V7zm0 4v2h6v-2z"/>',
@@ -282,6 +279,7 @@ const today = () => { const d = new Date(); return ["Ravivar", "Somvar", "Mangal
 const dshort = s => { const t = Date.parse(s); return isNaN(t) ? s : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
 const initials = n => String(n || "?").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
 const STALE = 60 * 60000;
+const realAt = m => m.at && !(S.snap && S.snap.at && Math.abs(m.at - S.snap.at) < 5 * 60000) ? m.at : 0;   // the run time is not the message time
 
 function showLogin() { $("app").hidden = true; $("login").hidden = false; setTimeout(() => $("pw").focus(), 60); }
 $("lf").addEventListener("submit", async e => {
@@ -337,7 +335,7 @@ const msgs = () => (S.snap && S.snap.msgs) || [];
 const IT = () => (S.snap && S.snap.it) || null;
 const openCmds = () => S.cmds.filter(c => ["waiting", "confirm"].includes(c.status));
 const proms = () => ((S.snap && S.snap.promises) || []).filter(p => !p.done);
-const SRC = { gmail: ["mail", "red", "Gmail"], slack: ["slack", "blue", "Slack"], wa: ["wa", "green", "WhatsApp"] };
+const SRC = { gmail: ["mail", "red", "Gmail"], slack: ["slack", "blue", "Slack"] };
 const CAT = { urgent: ["Turant", "red", "#ff5b4f"], reply: ["Jawab do", "amber", "#ffb340"], fyi: ["Jaankari", "blue", "#5aa9ff"], done: ["Ho gaya", "green", "#3ad68c"] };
 const TITLES = { aaj: "Aaj", msg: "Sandesh", bolo: "Bolo", it: "IT", aur: "Aur" };
 
@@ -378,7 +376,7 @@ function msgRow(m) {
   if (m.line) t.append(h("div", "s", m.line));
   if (m.subj) t.append(h("div", "s1", m.subj));
   r.append(t);
-  const rt = h("div", "r"); rt.append(document.createTextNode(m.at ? (dayName(m.at) === "Aaj" ? tm(m.at) : dayName(m.at)) : "")); rt.append(chev());
+  const rt = h("div", "r"); const at = realAt(m); rt.append(document.createTextNode(at ? (dayName(at) === "Aaj" ? tm(at) : dayName(at)) : "")); rt.append(chev());
   r.append(rt); return r;
 }
 
@@ -455,9 +453,8 @@ function aaj(box) {
 function msg(box) {
   const all = msgs(), f0 = freshness(); head(box, "Sandesh", all.length ? `${all.length} sandesh · AI ne padhe · ${f0.text}` : f0.text, f0.cls);
   const seg = h("div", "seg"); seg.setAttribute("role", "group");
-  [["all", "Sab"], ["gmail", "Gmail"], ["slack", "Slack"], ["wa", "WhatsApp"]].forEach(([k, l]) => {
+  [["all", "Sab"], ["gmail", "Gmail"], ["slack", "Slack"]].forEach(([k, l]) => {
     const n = all.filter(m => (k === "all" || m.src === k) && (m.cat === "urgent" || m.cat === "reply")).length;
-    if (k === "wa" && !all.some(m => m.src === "wa")) return;
     const b = h("button", "", l); b.setAttribute("aria-pressed", String(S.src === k)); if (n) b.append(h("em", "", String(n)));
     b.onclick = () => { S.src = k; draw(true); }; seg.append(b);
   });
@@ -465,7 +462,7 @@ function msg(box) {
   const list = all.filter(m => S.src === "all" || m.src === S.src);
   if (!list.length) { empty(box, "inbox", all.length ? "Yahan kuch nahi" : "Abhi koi sandesh nahi", all.length ? "Doosra filter chuno." : "Laptop task chalne ke baad Gmail aur Slack ke sandesh yahan aayenge."); return; }
   ["urgent", "reply", "fyi", "done"].forEach(k => {
-    const g = list.filter(m => (m.cat || "fyi") === k).sort((a, b) => (b.at || 0) - (a.at || 0)); if (!g.length) return;
+    const g = list.filter(m => (m.cat || "fyi") === k).sort((a, b) => (realAt(b) || 0) - (realAt(a) || 0)); if (!g.length) return;
     const d = sh(box, CAT[k][0]); const p = h("span", "pill k-" + CAT[k][1], String(g.length)); d.append(p); d.querySelector("h2").style.flex = "1"; d.style.alignItems = "center";
     grouped(box, g, "m-" + k, k === "done" || k === "fyi" ? 4 : 8, msgRow);
   });
@@ -595,7 +592,7 @@ function aur(box) {
   const sec = (S.snap && S.snap.sec) || [];
   sh(box, "Suraksha", sec.length ? sec.length + " alert" : "");
   if (!sec.length) empty(box, "shield", "Sab surakshit", "Pichhle 7 din mein koi suraksha alert nahi.");
-  else grouped(box, sec, "sec", 5, a => { const r = h("div", "row"); r.append(icon("shield", "red")); const m = h("div", "m"); m.append(h("div", "t", a.subj || ""), h("div", "s1", a.at ? ago(a.at) : "")); r.append(m); return r; });
+  else grouped(box, sec, "sec", 5, a => { const r = h("div", "row"); r.append(icon("shield", "red")); const m = h("div", "m"); m.append(h("div", "t", a.subj || ""), h("div", "s1", realAt(a) ? ago(realAt(a)) : "Pichhle 7 din mein")); r.append(m); return r; });
   const rep = S.snap && S.snap.report;
   sh(box, "Monday IT report", rep && rep.at ? ago(rep.at) : "");
   if (rep && rep.text) { const c = h("div", "card"); c.append(h("div", "report", rep.text)); const cp = h("button", "btn w", "Copy karo"); cp.style.marginTop = "12px"; cp.onclick = async () => { try { await navigator.clipboard.writeText(rep.text); toast("Report copy ho gayi"); } catch { toast("Copy nahi hua"); } }; c.append(cp); box.append(c); }
@@ -623,7 +620,7 @@ function aur(box) {
 function openMsg(m) {
   const sh = $("sheet"), body = $("sheetb"); body.replaceChildren();
   const [k, tone, app] = SRC[m.src] || ["inbox", "grey", "App"];
-  const top = h("div", "shtop"); top.append(icon(k, tone)); const tw = h("div", "m"); tw.append(h("div", "t", m.who || ""), h("div", "s1", [app, m.at ? dayName(m.at) + " " + tm(m.at) : ""].filter(Boolean).join(" · "))); top.append(tw);
+  const top = h("div", "shtop"); top.append(icon(k, tone)); const tw = h("div", "m"); tw.append(h("div", "t", m.who || ""), h("div", "s1", [app, realAt(m) ? dayName(realAt(m)) + " " + tm(realAt(m)) : ""].filter(Boolean).join(" · "))); top.append(tw);
   if (m.cat && CAT[m.cat]) top.append(h("span", "pill k-" + CAT[m.cat][1], CAT[m.cat][0]));
   body.append(top);
   if (m.subj) body.append(h("div", "shsub", m.subj));
