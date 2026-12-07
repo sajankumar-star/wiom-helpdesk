@@ -262,8 +262,8 @@ const greet = () => { const x = new Date().getHours(); return x < 5 ? "Shubh rat
 const today = () => { const d = new Date(); return ["Ravivar", "Somvar", "Mangalvar", "Budhvar", "Guruvar", "Shukravar", "Shanivar"][d.getDay()] + ", " + d.getDate() + " " + d.toLocaleDateString("en-IN", { month: "short" }); };
 const dshort = s => { const t = Date.parse(s); return isNaN(t) ? s : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
 const initials = n => String(n || "?").split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-const STALE = 60 * 60000;
-const realAt = m => m.at && !(S.snap && S.snap.at && Math.abs(m.at - S.snap.at) < 5 * 60000) ? m.at : 0;   // the run time is not the message time
+const STALE = 2 * 60 * 60000;   // the cloud sends messages every hour, the laptop every 20 min
+const realAt = m => m.at && !(S.snap && S.snap.src !== "cloud" && S.snap.at && Math.abs(m.at - S.snap.at) < 5 * 60000) ? m.at : 0;   // the run time is not the message time
 
 function showLogin() { $("app").hidden = true; $("login").hidden = false; setTimeout(() => $("pw").focus(), 60); }
 $("lf").addEventListener("submit", async e => {
@@ -356,7 +356,7 @@ function draw(keepScroll) {
   const st = $("strip"); st.replaceChildren();
   const sa = S.snap && S.snap.at;
   if (S.err) { const d = h("div", "strip bad"); d.append(svg("warn"), h("span", "", S.err)); st.append(d); }
-  else if (sa && Date.now() - sa > STALE) { const d = h("div", "strip warn"); d.append(svg("warn"), h("span", "", `Laptop se aakhri data ${ago(sa)} aaya. Laptop band ho to naya data nahi aata.`)); st.append(d); }
+  else if (sa && Date.now() - sa > STALE) { const d = h("div", "strip warn"); d.append(svg("warn"), h("span", "", `Aakhri update ${ago(sa)} aaya. Abhi naya data nahi pahunch raha.`)); st.append(d); }
   const ms = live().filter(m => m.cat === "urgent" || m.cat === "reply").length;
   $("n-msg").textContent = ms || ""; $("n-it").textContent = openCmds().length || ""; $("n-aur").textContent = ((S.snap && S.snap.sec) || []).length || "";
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === S.tab)));
@@ -451,7 +451,7 @@ function msg(box) {
   box.append(seg);
   const pick = m => S.src === "all" || m.src === S.src;
   const list = all.filter(pick), done = every.filter(m => gone(m) && pick(m));
-  if (!list.length) empty(box, "inbox", every.length ? "Sab ho gaya" : "Abhi koi sandesh nahi", every.length ? "Koi khula sandesh nahi bacha." : "Laptop task chalne ke baad Gmail aur Slack ke sandesh yahan aayenge.");
+  if (!list.length) empty(box, "inbox", every.length ? "Sab ho gaya" : "Abhi koi sandesh nahi", every.length ? "Koi khula sandesh nahi bacha." : "Gmail aur Slack ke naye sandesh yahan aayenge.");
   ["urgent", "reply", "fyi"].forEach(k => {
     const g = list.filter(m => (m.cat || "fyi") === k).sort((a, b) => (realAt(b) || 0) - (realAt(a) || 0)); if (!g.length) return;
     const d = sh(box, CAT[k][0]); const p = h("span", "pill k-" + CAT[k][1], String(g.length)); d.append(p); d.querySelector("h2").style.flex = "1"; d.style.alignItems = "center";

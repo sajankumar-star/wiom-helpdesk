@@ -12,10 +12,15 @@
 //   POST /api/omapp/snapshot  {…}           → what the app shows (mail/Slack summary, IT data, …)
 //   GET  /api/omapp/agent/cmds              → open commands
 //   POST /api/omapp/agent/cmd/:id {status, result, type?, email?, name?, steps?}
+// Cloud task (header x-om-cloud-key = OM_CLOUD_KEY), runs while the laptop is off:
+//   GET  /api/omapp/cloud/status            → { at, src } of the last push
+//   POST /api/omapp/cloud/messages {msgs, first, meetings, sec}
+//        only these fields change; IT data, vaade, report and commands stay as they are
 //
 // Settings: OM_APP_PASSWORD (Sajan chooses it, at least 8 characters) and
 // OM_ACTION_KEY (already set; also signs the cookie). Changing the password
-// logs every phone out.
+// logs every phone out. The cloud key (OM_CLOUD_KEY, or derived from
+// OM_ACTION_KEY when unset) lets the cloud task send messages; nothing else.
 // The app never sends mail/Slack and never suspends anyone by itself: it only
 // queues commands, and an account suspend needs the full name typed on the phone.
 // ════════════════════════════════════════════════════════════════════
@@ -64,6 +69,19 @@ const cookieFlags = req => `Path=/; HttpOnly; SameSite=Strict${req.secure || req
 function needSession(req, res, next) {
   res.set('Cache-Control', 'no-store');
   if (!sessionOk(req)) return res.status(401).json({ error: 'login' });
+  next();
+}
+// the cloud key comes from OM_CLOUD_KEY, or else is derived from OM_ACTION_KEY
+// (so nothing new has to be set in Railway); it never reveals OM_ACTION_KEY
+const cloudKey = () => process.env.OM_CLOUD_KEY
+  || (secret().length >= 24 ? crypto.createHmac('sha256', secret()).update('om-cloud-v1').digest('hex') : '');
+function cloudOk(req) {
+  const k = cloudKey(), g = String(req.get('x-om-cloud-key') || '');
+  return k.length >= 24 && k !== secret() && same(g, k);
+}
+function needCloud(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  if (!cloudOk(req)) return res.status(401).json({ error: 'Invalid cloud key' });
   next();
 }
 function needKey(req, res, next) {
@@ -162,13 +180,48 @@ router.post('/snapshot', needKey, async (req, res) => {
   if (!s || typeof s !== 'object' || Array.isArray(s)) return res.status(400).json({ error: 'object required' });
   if (JSON.stringify(s).length > 4e6) return res.status(413).json({ error: 'too big' });
   s.at = Number(s.at) || Date.now();
+  s.src = 'laptop';
   if (s.keepIt) {   // the laptop did not rebuild IT data this run: keep the last one
     const old = await getDoc('snapshot');
     if (old && old.it) s.it = old.it;
+    s.itAt = (old && (old.itAt || old.at)) || 0;
     delete s.keepIt;
-  }
+  } else s.itAt = s.at;
   await putDoc('snapshot', s);
   res.json({ ok: true, at: s.at });
+});
+
+// ── cloud task: messages only (the laptop may be off) ──
+router.get('/cloud/status', needCloud, async (req, res) => {
+  const s = (await getDoc('snapshot')) || {};
+  res.json({ at: s.at || 0, src: s.src || 'laptop' });
+});
+
+const CLOUD_CAT = ['urgent', 'reply', 'fyi', 'done'];
+const httpsLink = v => { const l = clean(v, 500); return /^https:\/\//.test(l) ? l : undefined; };
+const msTime = v => { const n = Number(v); return n > 1e12 && n < Date.now() + 864e5 ? n : 0; };
+router.post('/cloud/messages', needCloud, async (req, res) => {
+  const b = req.body;
+  if (!b || typeof b !== 'object' || !Array.isArray(b.msgs)) return res.status(400).json({ error: 'msgs required' });
+  if (JSON.stringify(b).length > 5e5) return res.status(413).json({ error: 'too big' });
+  const msgs = b.msgs.slice(0, 80).map(m => ({
+    id: clean(m.id, 120), src: m.src === 'slack' ? 'slack' : 'gmail', who: clean(m.who, 80),
+    subj: clean(m.subj, 160), line: clean(m.line, 300), cat: CLOUD_CAT.includes(m.cat) ? m.cat : 'fyi',
+    at: msTime(m.at), link: httpsLink(m.link),
+  })).filter(m => m.id && (m.who || m.line));
+  const f = b.first && typeof b.first === 'object' ? b.first : null;
+  const old = (await getDoc('snapshot')) || {};
+  const s = {
+    ...old,
+    msgs,
+    first: f ? { who: clean(f.who, 80), what: clean(f.what, 300), src: f.src === 'slack' ? 'slack' : 'gmail' } : null,
+    meetings: (Array.isArray(b.meetings) ? b.meetings : []).slice(0, 20).map(x => ({ title: clean(x.title, 160), at: msTime(x.at) })).filter(x => x.title && x.at),
+    sec: (Array.isArray(b.sec) ? b.sec : []).slice(0, 20).map(x => ({ subj: clean(x.subj, 200), at: msTime(x.at) })).filter(x => x.subj),
+    at: Date.now(), src: 'cloud', itAt: old.itAt || old.at || 0,
+  };
+  delete s.brief;   // the laptop's brief would be older than these messages
+  await putDoc('snapshot', s);
+  res.json({ ok: true, at: s.at, msgs: msgs.length });
 });
 
 router.get('/agent/cmds', needKey, async (req, res) => {
