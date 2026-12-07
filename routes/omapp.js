@@ -12,7 +12,7 @@
 //   POST /api/omapp/snapshot  {…}           → what the app shows (mail/Slack summary, IT data, …)
 //   GET  /api/omapp/agent/cmds              → open commands
 //   POST /api/omapp/agent/cmd/:id {status, result, type?, email?, name?, steps?}
-// Cloud task (header x-om-cloud-key = OM_CLOUD_KEY), runs while the laptop is off:
+// Cloud task (header x-om-cloud-key, or Authorization: Bearer, = the cloud key), runs while the laptop is off:
 //   GET  /api/omapp/cloud/status            → { at, src } of the last push
 //   POST /api/omapp/cloud/messages {msgs, first, meetings, sec}
 //        only these fields change; IT data, vaade, report and commands stay as they are
@@ -76,7 +76,9 @@ function needSession(req, res, next) {
 const cloudKey = () => process.env.OM_CLOUD_KEY
   || (secret().length >= 24 ? crypto.createHmac('sha256', secret()).update('om-cloud-v1').digest('hex') : '');
 function cloudOk(req) {
-  const k = cloudKey(), g = String(req.get('x-om-cloud-key') || '');
+  // the key comes as x-om-cloud-key, or as "Authorization: Bearer <key>" (added by the cloud proxy's network secret)
+  const bearer = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const k = cloudKey(), g = String(req.get('x-om-cloud-key') || bearer);
   return k.length >= 24 && k !== secret() && same(g, k);
 }
 function needCloud(req, res, next) {
