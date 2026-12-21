@@ -295,6 +295,23 @@ cron.schedule('0 3 * * *', async () => {
  } catch(err) { console.error('Conversation cleanup error:', err.message); }
 });
 
+// ── Weekly directory sync: Keka (on-roll) + Slack (off-roll), Friday 5:30 PM IST ──
+// Runs on the server itself, so no admin login is needed. Keka is the source of
+// truth for Keka employees; Slack adds off-roll people with their email as Emp ID.
+const runDirectorySync = async (why) => {
+  const { syncKeka } = require('./services/kekaSync');
+  const { syncSlackDirectory } = require('./services/slackDirectorySync');
+  const out = { why, at: new Date().toISOString() };
+  try { const k = await syncKeka(); out.keka = { synced: k.synced, errors: k.errors, total: k.total, managerLinked: k.managerLinked }; }
+  catch (e) { out.keka = { error: e.message }; }
+  try { out.slack = await syncSlackDirectory(slackClient); }
+  catch (e) { out.slack = { error: e.message }; }
+  console.log('[DirectorySync]', JSON.stringify(out));
+  return out;
+};
+app.locals.runDirectorySync = runDirectorySync;
+cron.schedule('30 17 * * 5', () => runDirectorySync('weekly-cron'), { timezone: 'Asia/Kolkata' });
+
 // ── Recurring Issue Alert: Every 30 min flag when 3+ employees report same problem ──
 cron.schedule('*/30 * * * *', async () => {
  try {
