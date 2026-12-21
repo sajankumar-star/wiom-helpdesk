@@ -304,7 +304,14 @@ const runDirectorySync = async (why) => {
   const out = { why, at: new Date().toISOString() };
   try { const k = await syncKeka(); out.keka = { synced: k.synced, errors: k.errors, total: k.total, managerLinked: k.managerLinked }; }
   catch (e) { out.keka = { error: e.message }; }
-  try { out.slack = await syncSlackDirectory(slackClient); }
+  // The socket bot may be disabled (SLACK_DISABLED); the Web API with the bot
+  // token still works for users.list, so fall back to it.
+  let client = slackClient;
+  if (!client && process.env.SLACK_BOT_TOKEN && process.env.SLACK_BOT_TOKEN !== 'FILL_KARO') {
+    const { WebClient } = require('@slack/web-api');
+    client = new WebClient(process.env.SLACK_BOT_TOKEN);
+  }
+  try { out.slack = await syncSlackDirectory(client); }
   catch (e) { out.slack = { error: e.message }; }
   console.log('[DirectorySync]', JSON.stringify(out));
   return out;
