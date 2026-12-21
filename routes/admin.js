@@ -275,16 +275,18 @@ router.post('/keka-sync', verifyAdmin, async (req, res) => {
         // Only set when Keka actually returns a value, so we never blank out
         // manually-entered data (e.g. floor) with empty strings.
         // Keka HRIS sends the department inside `groups` (one entry per group
-        // type: business unit, department, location, ...), not as `department`.
-        const groupOf = (re) => (Array.isArray(ke.groups) ? ke.groups : []).find(g =>
-          re.test(String(g?.groupTypeName || g?.groupType?.name || g?.typeName || g?.groupType || '')));
-        const deptGroup = groupOf(/depart/i);
+        // type), not as `department`. groupType codes seen from Keka:
+        // 1 = business unit, 2 = department, 3 = location, 5 = pay group,
+        // 9 = legal entity.
+        const KEKA_GROUP = { department: 2, location: 3 };
+        const groupOf = (type) => (Array.isArray(ke.groups) ? ke.groups : []).find(g => Number(g?.groupType) === type);
+        const deptGroup = groupOf(KEKA_GROUP.department);
         const dept  = ke.department?.title || ke.department?.name || (typeof ke.department === 'string' ? ke.department : '')
                     || deptGroup?.title || deptGroup?.name || '';
         const desig = ke.jobTitle?.title   || ke.jobTitle?.name   || (typeof ke.jobTitle   === 'string' ? ke.jobTitle   : '') || '';
         const phone = ke.mobilePhone || ke.workPhone || ke.phoneNumber || ke.phone || '';
         const loc   = ke.location?.name || ke.location?.title || (typeof ke.location === 'string' ? ke.location : '')
-                    || groupOf(/location/i)?.title || ke.city || '';
+                    || groupOf(KEKA_GROUP.location)?.title || ke.city || '';
         const mgr   = ke.reportingManager || ke.reportingTo || ke.reportsTo || ke.manager || {};
         const mgrName = mgr?.name || mgr?.displayName || mgr?.fullName || '';
         const mgrId   = mgr?.employeeNumber || mgr?.empNumber || mgr?.employeeId || '';
