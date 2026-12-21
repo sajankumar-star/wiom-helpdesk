@@ -274,10 +274,17 @@ router.post('/keka-sync', verifyAdmin, async (req, res) => {
         // Extra fields from Keka (defensive: handles different Keka field shapes).
         // Only set when Keka actually returns a value, so we never blank out
         // manually-entered data (e.g. floor) with empty strings.
-        const dept  = ke.department?.title || ke.department?.name || (typeof ke.department === 'string' ? ke.department : '') || '';
+        // Keka HRIS sends the department inside `groups` (one entry per group
+        // type: business unit, department, location, ...), not as `department`.
+        const groupOf = (re) => (Array.isArray(ke.groups) ? ke.groups : []).find(g =>
+          re.test(String(g?.groupTypeName || g?.groupType?.name || g?.typeName || g?.groupType || '')));
+        const deptGroup = groupOf(/depart/i);
+        const dept  = ke.department?.title || ke.department?.name || (typeof ke.department === 'string' ? ke.department : '')
+                    || deptGroup?.title || deptGroup?.name || '';
         const desig = ke.jobTitle?.title   || ke.jobTitle?.name   || (typeof ke.jobTitle   === 'string' ? ke.jobTitle   : '') || '';
         const phone = ke.mobilePhone || ke.workPhone || ke.phoneNumber || ke.phone || '';
-        const loc   = ke.location?.name || ke.location?.title || (typeof ke.location === 'string' ? ke.location : '') || '';
+        const loc   = ke.location?.name || ke.location?.title || (typeof ke.location === 'string' ? ke.location : '')
+                    || groupOf(/location/i)?.title || ke.city || '';
         const mgr   = ke.reportingManager || ke.reportingTo || ke.reportsTo || ke.manager || {};
         const mgrName = mgr?.name || mgr?.displayName || mgr?.fullName || '';
         const mgrId   = mgr?.employeeNumber || mgr?.empNumber || mgr?.employeeId || '';
@@ -313,6 +320,7 @@ router.post('/keka-sync', verifyAdmin, async (req, res) => {
     const _debug = {
       kekaFields: Object.keys(_sample),
       departmentShape: _sample.department ?? null,
+      groupsShape    : _sample.groups ?? null,
       jobTitleShape  : _sample.jobTitle ?? null,
       managerShape   : _sample.reportingManager ?? _sample.reportingTo ?? _sample.reportsTo ?? _sample.manager ?? null,
     };
