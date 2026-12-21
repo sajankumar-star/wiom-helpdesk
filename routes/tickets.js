@@ -286,6 +286,17 @@ router.patch('/:id', verifyAdmin, async (req, res) => {
     if (resolvedBy) ticket.resolvedBy = resolvedBy;
     if (priority)   ticket.priority   = priority;
 
+    // Correct who the ticket belongs to (e.g. an imported ticket whose
+    // employee was added to the portal later). Copies the details from the
+    // Employee record, so only a valid empId is accepted.
+    if (req.body.empId) {
+      const emp = await Employee.findOne({ empId: String(req.body.empId).toUpperCase() }).lean();
+      if (!emp) return res.status(400).json({ error: 'Employee not found for empId' });
+      ticket.empId    = emp.empId;
+      ticket.empName  = emp.name;
+      ticket.empEmail = emp.email || ticket.empEmail;
+    }
+
     const slackClient = req.app.locals.slackClient;
 
     if (status === 'Resolved' && !ticket.resolvedAt) {
