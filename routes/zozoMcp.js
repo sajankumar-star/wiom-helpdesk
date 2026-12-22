@@ -13,7 +13,7 @@ const router = express.Router();
 const PROTOCOL = '2025-06-18';
 
 function secretOk(given) {
-  const want = process.env.ZOZO_MCP_SECRET || '';
+  const want = (process.env.ZOZO_MCP_SECRET || '').trim();
   if (want.length < 24 || !given) return false;
   const a = crypto.createHash('sha256').update(String(given)).digest();
   const b = crypto.createHash('sha256').update(want).digest();
